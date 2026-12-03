@@ -7,7 +7,7 @@
 queue_rules:
   - name: default
     merge_conditions:
-      - status-success=pre-commit.ci - pr
+      - check-success=pre-commit.ci - pr
       - check-success=GitGuardian Security Checks
 
 pull_request_rules:
