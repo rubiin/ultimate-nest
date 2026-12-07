@@ -71,7 +71,7 @@ services:
 
   redis:
     container_name: redis
-    image: redis:8.12.0-alpine
+    image: redis:8.12.1-alpine
     restart: unless-stopped
     command: redis-server --loglevel warning --requirepass ${REDIS_PASSWORD:?set REDIS_PASSWORD}
     networks:
