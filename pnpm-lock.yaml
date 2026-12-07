@@ -236,7 +236,7 @@ importers:
         version: 7.2.13(@mikro-orm/core@7.2.13)
       '@nestjs/cli':
         specifier: ^12.0.15
-        version: 12.0.15(@rspack/core@2.3.6)(@swc/cli@0.8.2(@swc/core@1.16.30)(chokidar@5.0.0)(supports-color@8.1.1))(@swc/core@1.16.30)(@types/node@26.6.11)(fork-ts-checker-webpack-plugin@9.2.3(typescript@6.0.3)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
+        version: 12.0.15(@rspack/core@2.3.6)(@swc/cli@0.8.2(@swc/core@1.16.30)(chokidar@5.0.0)(supports-color@8.1.1))(@swc/core@1.16.30)(@types/node@26.6.11)(fork-ts-checker-webpack-plugin@9.2.4(typescript@6.0.3)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
       '@nestjs/schematics':
         specifier: ^12.0.17
         version: 12.0.17(chokidar@5.0.0)(typescript@6.0.3)
@@ -304,14 +304,14 @@ importers:
         specifier: ^10.1.0
         version: 10.1.0
       fork-ts-checker-webpack-plugin:
-        specifier: ^9.2.3
-        version: 9.2.3(typescript@6.0.3)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
+        specifier: ^9.2.4
+        version: 9.2.4(typescript@6.0.3)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
       husky:
         specifier: ^9.1.7
         version: 9.1.7
       lint-staged:
-        specifier: ^17.6.3
-        version: 17.6.3
+        specifier: ^17.7.0
+        version: 17.7.0
       oxfmt:
         specifier: ^0.81.0
         version: 0.81.0
@@ -4267,8 +4267,8 @@ packages:
     resolution: {integrity: sha512-gIXjKqtFuWEgzFRJA9WCQeSJLZDjgJUOMCMzxtvFq/37KojM1BFGufqsCy0r4qSQmYLsZYMeyRqzIWOMup03sw==}
     engines: {node: '>=14'}
 
-  fork-ts-checker-webpack-plugin@9.2.3:
-    resolution: {integrity: sha512-MPG77ZesIa1w/Y4860V8zNYWKafNp6zygsa8JlBL1t/pLKSwSWYOi03Ltn9erPL6A+bSjVRijEnQL3lIFFvucA==}
+  fork-ts-checker-webpack-plugin@9.2.4:
+    resolution: {integrity: sha512-bhq4V95gba9DHj+3MFjBz9FB/Ifv2ATugVz0UH69rbEMXOspO521leyuA7lUNNaCv6ZIaZJBX7kKywiLKsFutw==}
     engines: {node: '>=14.21.3'}
     peerDependencies:
       typescript: '>3.6.0'
@@ -4813,8 +4813,8 @@ packages:
   lines-and-columns@1.2.4:
     resolution: {integrity: sha512-7ylylesZQ/PV29jhEDl3Ufjo6ZX7gCqJr5F7PKrqc93v7fzSymt1BpwEU8nAUXs8qzzvqhbjhK5QZg6Mt/HkBg==}
 
-  lint-staged@17.6.3:
-    resolution: {integrity: sha512-MuBskhLFmGK37UlEVMRS5GrMEE3lDZsnCuI9jF0zlxJ+sTSeNiTKaPcx3ewVmAHYXQmrQZapeVuC1RMpDARWsQ==}
+  lint-staged@17.7.0:
+    resolution: {integrity: sha512-Sd6NxkMgy7tSRicpCTSUWxnE6gIdAdaZvHGqo/AVlhkosx5YbN+TGAY5Vz8qMn/4KKTceXRQidrkYd6paMybRw==}
     engines: {node: '>=22.22.1'}
     hasBin: true
 
@@ -7734,7 +7734,7 @@ snapshots:
       keyv: 6.1.0
       rxjs: 7.8.2
 
-  '@nestjs/cli@12.0.15(@rspack/core@2.3.6)(@swc/cli@0.8.2(@swc/core@1.16.30)(chokidar@5.0.0)(supports-color@8.1.1))(@swc/core@1.16.30)(@types/node@26.6.11)(fork-ts-checker-webpack-plugin@9.2.3(typescript@6.0.3)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))':
+  '@nestjs/cli@12.0.15(@rspack/core@2.3.6)(@swc/cli@0.8.2(@swc/core@1.16.30)(chokidar@5.0.0)(supports-color@8.1.1))(@swc/core@1.16.30)(@types/node@26.6.11)(fork-ts-checker-webpack-plugin@9.2.4(typescript@6.0.3)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))':
     dependencies:
       '@angular-devkit/core': 22.2.7(chokidar@5.0.0)
       '@angular-devkit/schematics': 22.2.7(chokidar@5.0.0)
@@ -7755,7 +7755,7 @@ snapshots:
       '@rspack/core': 2.3.6
       '@swc/cli': 0.8.2(@swc/core@1.16.30)(chokidar@5.0.0)(supports-color@8.1.1)
       '@swc/core': 1.16.30
-      fork-ts-checker-webpack-plugin: 9.2.3(typescript@6.0.3)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
+      fork-ts-checker-webpack-plugin: 9.2.4(typescript@6.0.3)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11)))
       tsconfig-paths-webpack-plugin: 4.2.0
       webpack: 5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))
       webpack-node-externals: 3.0.0
@@ -10242,7 +10242,7 @@ snapshots:
       cross-spawn: 7.1.2
       signal-exit: 4.1.0
 
-  fork-ts-checker-webpack-plugin@9.2.3(typescript@6.0.3)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))):
+  fork-ts-checker-webpack-plugin@9.2.4(typescript@6.0.3)(webpack@5.113.0(@swc/core@1.16.30)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@26.6.11))):
     dependencies:
       '@babel/code-frame': 7.29.17
       chalk: 4.1.2
@@ -10839,7 +10839,7 @@ snapshots:
 
   lines-and-columns@1.2.4: {}
 
-  lint-staged@17.6.3:
+  lint-staged@17.7.0:
     dependencies:
       picomatch: 4.0.7
       string-argv: 0.4.0

@@ -13,5 +13,5 @@ import { NoCache } from "./nocache.decorator.js";
  * @returns A function that returns a decorator.
  */
 export function ApplyCustomCache() {
-  return applyDecorators(NoCache, UseInterceptors(CacheKeyInterceptor));
+  return applyDecorators(NoCache(), UseInterceptors(CacheKeyInterceptor));
 }
