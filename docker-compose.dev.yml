@@ -72,7 +72,7 @@ services:
       retries: 10
 
   redis:
-    image: redis:8.12.0-alpine
+    image: redis:8.12.1-alpine
     container_name: nestify-redis
     restart: unless-stopped
     # `requirepass` provisions the built-in `default` ACL user, so the username
