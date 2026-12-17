@@ -30,7 +30,7 @@ Progress: **10 Done · 9 Verified N/A · 3 Open · 0 Broken**
 | 18  | Route decorator `schema` option                                                                                                               | Open         |
 | 19  | `StandardSchemaSerializerInterceptor`                                                                                                         | Verified N/A |
 | 20  | `HttpExceptionOptions.errorCode`                                                                                                              | Done         |
-| 21  | `@nestjs/observe`                                                                                                                             | Open         |
+| 21  | `@nestjs/observe`                                                                                                                             | Done         |
 | 22  | New CLI commands/flags (`deploy`, `--rspackPath`, `--emit-declarations`, `--no-type-check`, `--silent`, `--parallel`, `includeLibraryAssets`) | Open         |
 
 ## Done
@@ -218,9 +218,10 @@ and the three bare `throw new Error(...)` sites (not HTTP exceptions). `HttpExce
 in `src/` — validation errors are translated by `@nestjs/i18n`'s `I18nValidationPipe`, so there is no global handler:
 everything else goes to Nest's default filter.
 
-**21. `@nestjs/observe`.** Official observability SDK via the `instrument` app option. Worth weighing
-against the current sentry setup (`@ntegral/nestjs-sentry`, `@sentry/node`, `@sentry/hub`,
-`@sentry/types`, plus a custom `InternalDisabledLogger` that suppresses Nest's own output). Opt-in.
+**21. `@nestjs/observe`.** Official observability SDK via the `instrument` app option. Opt-in.
+Wired in `src/lib/observe.module.ts` (`NestObserveModule`), imported by `SharedModule`; the
+serviceId comes from the `app` config and the credentials from the `observe` config
+(`OBSERVE_APP_KEY` / `OBSERVE_APP_SECRET`).
 
 **22. New CLI commands and flags.** `deploy`, `--emit-declarations`, `--no-type-check`, `--silent`,
 `--parallel`, `includeLibraryAssets`. None adopted. `bun` is not used as a package manager here.
@@ -231,8 +232,8 @@ Carried over from the audit, unrelated to the guide:
 
 - Re-run `pnpm test:e2e` against a live database. It has never been run, so `useSecurityHeaders()`,
   the 10mb body limit and the route conflict policy are only compile- and unit-checked.
-- ~~Register `minio`, `sentry`, `stripe` and `twilio` in `configValidationSchema`~~ — done; all
-  four are registered in `load` and composed in with optional fields, so unset integrations boot
+- ~~Register `minio`, `stripe` and `twilio` in `configValidationSchema`~~ — done; all
+  three are registered in `load` and composed in with optional fields, so unset integrations boot
   while empty values are rejected.
 - Decide on `CrudController` (`src/lib/crud/crud.controller.ts:73`) — exported, never extended.
 - Guard `AppUtils.killAppWithGrace` (`src/common/helpers/app.utils.ts:50`) against a second signal
@@ -242,13 +243,12 @@ Carried over from the audit, unrelated to the guide:
 
 ## `LazyModuleLoader` for optional integrations — not applicable
 
-Audit candidates: minio, stripe, twilio, sentry. None is eligible, so no code was changed.
+Audit candidates: minio, stripe, twilio. None is eligible, so no code was changed.
 
-- **minio** (`src/lib/minio.module.ts`), **stripe** (`src/lib/stripe.module.ts`), **sentry**
-  (`src/lib/sentry.module.ts`) are exported from `src/lib/index.ts` but imported by no module:
-  `SharedModule` (`src/modules/shared/shared.module.ts:20-36`) does not list them, and no service
-  injects `NestMinioService`, `Stripe` or `Sentry`. They are not in the eager graph, so there is
-  nothing to defer.
+- **minio** (`src/lib/minio.module.ts`) and **stripe** (`src/lib/stripe.module.ts`) are exported
+  from `src/lib/index.ts` but imported by no module: `SharedModule`
+  (`src/modules/shared/shared.module.ts:20-36`) does not list them, and no service injects
+  `NestMinioService` or `Stripe`. They are not in the eager graph, so there is nothing to defer.
 - **twilio** (`src/lib/twilio/twilio.module.ts`) is not imported anywhere, and `TwilioService` has no
   consumer outside `src/lib/twilio`. It also needs `forRoot`/`forRootAsync` options, so it is not a
   plain lazy-loadable module.
@@ -256,7 +256,6 @@ Audit candidates: minio, stripe, twilio, sentry. None is eligible, so no code wa
   controller, and `src/modules/app.module.ts:9,19` wires raw-body handling for `stripe/webhook`.
   `NestStripeModule` is `@Global()` and adds a `SkipThrottle` decorator, so it must stay eager if
   ever enabled.
-- **sentry** is `@Global()` and must stay eager to capture boot and early errors.
 - **minio** is registered with `isGlobal: true`, so lazy loading would not make it visible to
   already-built consumers.
 

@@ -357,8 +357,8 @@ describe("configValidationSchema", () => {
     ).toEqual(["REDIS_TTL", "THROTTLE_LIMIT"]);
   });
 
-  describe("optional integrations (stripe/sentry/twilio/minio)", () => {
-    it("accepts an env where none of the four integrations are configured", () => {
+  describe("optional integrations (stripe/twilio/minio/observe)", () => {
+    it("accepts an env where none of the optional integrations are configured", () => {
       expect(configValidationSchema.safeParse(validEnv).success).toBe(true);
     });
 
@@ -369,6 +369,9 @@ describe("configValidationSchema", () => {
       expect(issuesFor(configValidationSchema, { ...validEnv, TWILIO_ACCOUNT_SID: "" })).toEqual([
         "TWILIO_ACCOUNT_SID",
       ]);
+      expect(issuesFor(configValidationSchema, { ...validEnv, OBSERVE_APP_KEY: "" })).toEqual([
+        "OBSERVE_APP_KEY",
+      ]);
     });
 
     it("still type-checks the fields when the values are present", () => {
@@ -377,9 +380,8 @@ describe("configValidationSchema", () => {
           ...validEnv,
           MINIO_PORT: "not-a-port",
           MINIO_USE_SSL: "maybe",
-          SENTRY_DSN: "",
         }).sort(),
-      ).toEqual(["MINIO_PORT", "MINIO_USE_SSL", "SENTRY_DSN"]);
+      ).toEqual(["MINIO_PORT", "MINIO_USE_SSL"]);
     });
   });
 });

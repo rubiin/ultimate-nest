@@ -8,6 +8,7 @@ export const redactFields = [
   "req.body.password",
   "req.body.confirmPassword",
   "req.body.refreshToken",
+  "req.body.accessToken",
   "req.body.otpCode",
   "req.body.code",
   "req.body.oldPassword",

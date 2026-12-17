@@ -98,7 +98,7 @@ Each integration has its own file in `src/lib/config/configs` with a Zod schema 
 `src/lib/config/config.module.ts` loads them. Every variable is validated at startup, and the app refuses to
 boot on a missing or malformed one. `env/.env.sample` lists every variable with a working local value, and
 `env/.env.<NODE_ENV>` is the copy you run against. A blank value is not the same as an absent one: optional
-integrations (Stripe, Sentry, Twilio, Minio, S3) reject a blank so a half-configured integration fails loudly
+integrations (Stripe, Twilio, Minio, S3) reject a blank so a half-configured integration fails loudly
 instead of silently doing nothing.
 
 To drop an integration you do not need (for example Redis or Twilio), remove its config from

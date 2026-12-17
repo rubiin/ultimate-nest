@@ -8,9 +8,9 @@ import {
   facebookOauth,
   jwt,
   minio,
+  observe,
   rabbitmq,
   redis,
-  sentry,
   storage,
   stripe,
   throttle,
@@ -269,14 +269,6 @@ describe("config factories", () => {
     });
   });
 
-  describe("sentry", () => {
-    it("maps the optional DSN settings", () => {
-      env({ SENTRY_DSN: "https://key@sentry.test/1", SENTRY_ENVIRONMENT: "test" });
-
-      expect(sentry()).toEqual({ dsn: "https://key@sentry.test/1", environment: "test" });
-    });
-  });
-
   describe("storage", () => {
     it("defaults to the local driver and exposes the s3 shape", () => {
       env({
@@ -355,6 +347,14 @@ describe("config factories", () => {
       env({ TWILIO_ACCOUNT_SID: "sid", TWILIO_AUTH_TOKEN: "token", TWILIO_FROM: "+100" });
 
       expect(twilio()).toEqual({ accountSid: "sid", authToken: "token", from: "+100" });
+    });
+  });
+
+  describe("observe", () => {
+    it("maps the optional observe credentials", () => {
+      env({ OBSERVE_APP_KEY: "key", OBSERVE_APP_SECRET: "secret" });
+
+      expect(observe()).toEqual({ appKey: "key", appSecret: "secret" });
     });
   });
 });

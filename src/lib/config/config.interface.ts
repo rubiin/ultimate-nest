@@ -9,10 +9,10 @@ import {
   jwt,
   mail,
   minio,
+  observe,
   rabbitmq,
   redis,
   resilience,
-  sentry,
   stripe,
   throttle,
   twilio,
@@ -31,9 +31,9 @@ export interface Config {
   rabbitmq: ConfigType<typeof rabbitmq>;
   resilience: ConfigType<typeof resilience>;
   stripe: ConfigType<typeof stripe>;
-  sentry: ConfigType<typeof sentry>;
   throttle: ConfigType<typeof throttle>;
   twilio: ConfigType<typeof twilio>;
   minio: ConfigType<typeof minio>;
+  observe: ConfigType<typeof observe>;
   storage: ConfigType<typeof storage>;
 }

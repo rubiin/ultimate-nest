@@ -10,6 +10,7 @@ import {
   NestI18nModule,
   NestJwtModule,
   NestMailModule,
+  NestObserveModule,
   NestPinoModule,
   NestRabbitModule,
   NestResilienceModule,
@@ -25,6 +26,7 @@ import { ScheduleModule } from "@nestjs/schedule";
   imports: [
     // Config first: every other module below reads its options from it.
     NestConfigModule,
+    NestObserveModule,
     // Registers one app-wide interceptor. Early in the list so it wraps the
     // cache interceptors below; ordering is not load-bearing here, since the
     // only retries are on GETs and those interceptors split GET (cache) from

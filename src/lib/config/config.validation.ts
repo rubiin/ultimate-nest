@@ -7,10 +7,10 @@ import {
   jwtConfigValidationSchema,
   mailConfigValidationSchema,
   minioConfigValidationSchema,
+  observeConfigValidationSchema,
   rabbitmqConfigValidationSchema,
   redisConfigValidationSchema,
   resilienceConfigValidationSchema,
-  sentryConfigValidationSchema,
   storageConfigValidationSchema,
   stripeConfigValidationSchema,
   throttleConfigValidationSchema,
@@ -31,9 +31,9 @@ export const configValidationSchema = mailConfigValidationSchema
   .extend(googleOauthConfigValidationSchema.shape)
   .extend(facebookOauthConfigValidationSchema.shape)
   // Optional integrations: registered so `getOrThrow("minio")` resolves, but their
-  // fields are absent-tolerant so boot does not demand all four services.
+  // fields are absent-tolerant so boot does not demand these services.
   .extend(stripeConfigValidationSchema.shape)
-  .extend(sentryConfigValidationSchema.shape)
   .extend(twilioConfigValidationSchema.shape)
   .extend(minioConfigValidationSchema.shape)
+  .extend(observeConfigValidationSchema.shape)
   .extend(storageConfigValidationSchema.shape);

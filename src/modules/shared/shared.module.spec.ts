@@ -1,3 +1,4 @@
+import { NestObserveModule } from "@lib/index.js";
 import { AuthModule } from "@modules/auth/auth.module.js";
 import { PostModule } from "@modules/post/post.module.js";
 import { ProfileModule } from "@modules/profile/profile.module.js";
@@ -20,6 +21,7 @@ vi.mock("@lib/index.js", () => {
     NestI18nModule: stub,
     NestJwtModule: stub,
     NestMailModule: stub,
+    NestObserveModule: stub,
     NestPinoModule: stub,
     NestRabbitModule: stub,
     NestResilienceModule: stub,
@@ -39,4 +41,10 @@ describe("SharedModule", () => {
       expect(imports).not.toContain(feature);
     },
   );
+
+  it("imports the observe module wrapper", () => {
+    const imports: unknown[] = Reflect.getMetadata(MODULE_METADATA.IMPORTS, SharedModule);
+
+    expect(imports).toContain(NestObserveModule);
+  });
 });

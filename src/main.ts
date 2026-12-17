@@ -2,6 +2,7 @@ import process from "node:process";
 
 import { OptimisticLockFilter, QueryFailedFilter } from "@common/filters/index.js";
 import { AppUtils, HelperService } from "@common/helpers/index.js";
+import { ObserveInstrument } from "@lib/observe.module.js";
 import { InternalDisabledLogger } from "@lib/pino/internal.logger.js";
 import { Logger as NestLogger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -37,6 +38,7 @@ async function bootstrap() {
       bodyParser: false,
       routeConflictPolicy: { duplicate: "warn", shadow: "warn" },
       routeResolutionStrategy: "specificity",
+      instrument: ObserveInstrument,
     },
   );
 

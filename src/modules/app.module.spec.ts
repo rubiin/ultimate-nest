@@ -1,3 +1,4 @@
+import { ObserveInstrument } from "@lib/observe.module.js";
 import { AuthModule } from "@modules/auth/auth.module.js";
 import { PostModule } from "@modules/post/post.module.js";
 import { ProfileModule } from "@modules/profile/profile.module.js";
@@ -28,4 +29,8 @@ describe("AppModule", () => {
       expect(imports).toContain(feature);
     },
   );
+
+  it("exports the observe instrument hook", () => {
+    expect(typeof ObserveInstrument.instanceDecorator).toBe("function");
+  });
 });

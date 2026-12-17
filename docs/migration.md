@@ -139,10 +139,11 @@ The official observability SDK hooks into Nest's own request lifecycle via the `
 application option rather than patching the HTTP server like a generic APM agent. Auto-instrumentation
 covers HTTP, GraphQL, gRPC, microservice transports, queue consumers and cron runs.
 
-Worth weighing because the sentry integration currently costs four packages
-(`@ntegral/nestjs-sentry`, `@sentry/node`, `@sentry/hub`, `@sentry/types`) **plus** a custom
-`InternalDisabledLogger` (`src/lib/pino/internal.logger.ts`) that suppresses Nest's own output.
-Opt-in, and there is nothing to migrate.
+Wired as an opt-in: `src/lib/observe.module.ts` calls `createObserveModule()` once and
+wires `ObserveModule.forRootAsync()` (serviceId from the `app` config, credentials from
+the `observe` config, in a `NestObserveModule` wrapper), `SharedModule` imports that
+wrapper, and `main.ts` passes `instrument: ObserveInstrument` to `NestFactory.create()`.
+The credentials are `OBSERVE_APP_KEY` / `OBSERVE_APP_SECRET`.
 
 ### Machine-readable error codes
 
@@ -278,8 +279,8 @@ Not because of hooks — because it uses **none**. `AppUtils.gracefulShutdown`
 ## Follow-ups
 
 - Re-run `pnpm test:e2e` against a live database; it has not been run at all during this work.
-- Register `minio`, `sentry`, `stripe` and `twilio` in `configValidationSchema`
-  (`src/lib/config/config.validation.ts`). Those four schemas are exported but never composed in, so
+- Register `minio`, `stripe` and `twilio` in `configValidationSchema`
+  (`src/lib/config/config.validation.ts`). Those three schemas are exported but never composed in, so
   they are dead validation.
 - Guard `AppUtils.killAppWithGrace` against a second signal re-entering `app.close()`, and reconsider
   the hard 5s `process.exit(1)` that truncates slow teardowns.

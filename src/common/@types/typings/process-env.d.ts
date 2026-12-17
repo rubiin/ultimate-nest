@@ -62,9 +62,6 @@ declare global {
       RABBITMQ_URI: string;
       RABBITMQ_DEFAULT_PREFETCH: number;
 
-      SENTRY_DSN: string;
-      SENTRY_ENVIRONMENT: string;
-
       STRIPE_API_KEY: string;
       STRIPE_ACCOUNT: string;
       STRIPE_CONNECT: string;
@@ -101,6 +98,10 @@ declare global {
       // Prefix applied to every cache key as `<namespace>::<key>`, so clearing the cache is
       // scoped to this app instead of the whole redis database.
       REDIS_NAMESPACE?: string;
+
+      // Optional @nestjs/observe credentials, mapped by the observe config.
+      OBSERVE_APP_KEY?: string;
+      OBSERVE_APP_SECRET?: string;
     }
   }
 }
