@@ -8,7 +8,6 @@ export * from "./crud/index.js";
 export * from "./firebase-admin/index.js";
 export * from "./http.module.js";
 export * from "./i18n/i18n.module.js";
-export * from "./jwt.module.js";
 export * from "./mail/index.js";
 export * from "./minio.module.js";
 export * from "./observe.module.js";

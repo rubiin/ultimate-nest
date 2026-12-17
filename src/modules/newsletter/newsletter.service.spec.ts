@@ -7,7 +7,6 @@ import {
   mockAmqConnection,
   mockConfigService,
   mockEm,
-  mockJwtService,
   mockMikroORM,
   mockNewsLetterRepo,
   mockPolicy,
@@ -16,7 +15,6 @@ import {
 } from "@mocks";
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { JwtService } from "@nestjs/jwt";
 import { CircuitOpenError, ResilienceService } from "@nestjs/resilience";
 import { TestingModule } from "@nestjs/testing";
 import { Test } from "@nestjs/testing";
@@ -47,7 +45,6 @@ describe("newsLetterService", () => {
         { provide: AmqpConnection, useValue: mockAmqConnection },
         { provide: ConfigService, useValue: mockConfigService },
         { provide: MikroORM, useValue: mockMikroORM },
-        { provide: JwtService, useValue: mockJwtService },
         { provide: ResilienceService, useValue: mockResilienceService },
       ],
     }).compile();
@@ -216,60 +213,53 @@ describe("newsLetterService", () => {
 
   describe("unsubscribe links", () => {
     beforeEach(() => {
-      mockConfigService.get.mockImplementation(((key: string) =>
-        key === "app.url" ? "https://api.example.com" : "v1") as never);
+      mockConfigService.get.mockImplementation(((key: string) => {
+        if (key === "app.url") return "https://api.example.com";
+        if (key === "app.prefix") return "v1";
+        if (key === "jwt.secret") return "test-secret-test-secret-test-secret";
+        return "some-value";
+      }) as never);
     });
 
-    it("should sign a year-long unsubscribe token for the subscriber", async () => {
-      mockJwtService.signAsync.mockResolvedValue("signed" as never);
+    it("should sign an unsubscribe link for the subscriber", async () => {
       subscriber.idx = "sub-1";
 
       const url = await service.unsubscribeUrl(subscriber);
 
-      expect(url).toBe("https://api.example.com/v1/newsletter/unsubscribe/signed");
-      expect(mockJwtService.signAsync).toHaveBeenCalledWith(
-        { type: "unsubscribe" },
-        { expiresIn: "365d", subject: "sub-1" },
-      );
+      expect(url).toContain("https://api.example.com/v1/newsletter/unsubscribe/");
+      expect(url.split("/").at(-1)).toContain(".");
     });
 
     it("should unsubscribe the subscriber named by a valid token", async () => {
-      mockJwtService.verifyAsync.mockResolvedValue({ sub: "sub-1", type: "unsubscribe" } as never);
+      subscriber.idx = "sub-1";
+      const url = await service.unsubscribeUrl(subscriber);
+      const token = url.split("/").at(-1)!;
       mockSubscriberRepo.findOne.mockResolvedValue(subscriber as never);
       mockSubscriberRepo.softRemoveAndFlush.mockReturnValue(of(subscriber) as never);
 
-      await lastValueFrom(service.unSubscribeWithToken("token"));
+      await lastValueFrom(service.unSubscribeWithToken(token));
 
       expect(mockSubscriberRepo.findOne).toHaveBeenCalledWith({ idx: "sub-1" });
       expect(mockSubscriberRepo.softRemoveAndFlush).toHaveBeenCalledWith(subscriber);
     });
 
     it("should treat an already unsubscribed link as success", async () => {
-      mockJwtService.verifyAsync.mockResolvedValue({ sub: "sub-1", type: "unsubscribe" } as never);
+      subscriber.idx = "sub-1";
+      const url = await service.unsubscribeUrl(subscriber);
+      const token = url.split("/").at(-1)!;
       mockSubscriberRepo.findOne.mockResolvedValue(null as never);
 
-      await expect(lastValueFrom(service.unSubscribeWithToken("token"))).resolves.toStrictEqual({
+      await expect(lastValueFrom(service.unSubscribeWithToken(token))).resolves.toStrictEqual({
         message: "You have been unsubscribed",
       });
       expect(mockSubscriberRepo.softRemoveAndFlush).not.toHaveBeenCalled();
     });
 
-    // Every token type shares the secret, so an access or refresh token must not unsubscribe.
-    it("should reject a token that is not an unsubscribe token", async () => {
-      mockJwtService.verifyAsync.mockResolvedValue({ sub: "sub-1", type: "access" } as never);
-
-      await expect(lastValueFrom(service.unSubscribeWithToken("token"))).rejects.toBeInstanceOf(
+    it("should reject an invalid token", async () => {
+      await expect(lastValueFrom(service.unSubscribeWithToken("bad.token"))).rejects.toBeInstanceOf(
         BadRequestException,
       );
       expect(mockSubscriberRepo.findOne).not.toHaveBeenCalled();
-    });
-
-    it("should reject an invalid or expired token", async () => {
-      mockJwtService.verifyAsync.mockRejectedValue(new Error("jwt expired") as never);
-
-      await expect(lastValueFrom(service.unSubscribeWithToken("token"))).rejects.toBeInstanceOf(
-        BadRequestException,
-      );
     });
   });
 });

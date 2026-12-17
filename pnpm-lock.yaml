@@ -68,9 +68,6 @@ importers:
       '@nestjs/i18n':
         specifier: ^1.0.0
         version: 1.0.0(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.2)(@standard-schema/spec@1.1.0)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/jwt':
-        specifier: ^12.0.5
-        version: 12.0.5(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))
       '@nestjs/mail':
         specifier: ^1.0.0
         version: 1.0.0(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -1608,11 +1605,6 @@ packages:
         optional: true
       class-validator:
         optional: true
-
-  '@nestjs/jwt@12.0.5':
-    resolution: {integrity: sha512-mZV4eQw7sj80sUL8A1XjkoTdjY/9oWfsHk4o0AdUzjv0i3Zh67sQpcrOdKZHyLSkmYGqUeG4VSm67kwgWOO/Rw==}
-    peerDependencies:
-      '@nestjs/common': ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0
 
   '@nestjs/mail@1.0.0':
     resolution: {integrity: sha512-K+Hexwo6i7O7h4rT+/8eNzlBC32tVnHVGQLR6A0M56QrQ1WwYL2RI/oARkCkxhkkdo51UBC53UpLI6LYxFhNXQ==}
@@ -7083,12 +7075,6 @@ snapshots:
     optionalDependencies:
       '@standard-schema/spec': 1.1.0
       class-validator: 0.15.1
-
-  '@nestjs/jwt@12.0.5(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))':
-    dependencies:
-      '@nestjs/common': 12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      '@types/jsonwebtoken': 9.0.10
-      jsonwebtoken: 9.0.3
 
   '@nestjs/mail@1.0.0(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:

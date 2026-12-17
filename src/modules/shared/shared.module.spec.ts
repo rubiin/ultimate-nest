@@ -18,7 +18,6 @@ vi.mock("@lib/index.js", () => {
     NestConfigModule: stub,
     NestHttpModule: stub,
     NestI18nModule: stub,
-    NestJwtModule: stub,
     NestMailModule: stub,
     NestObserveModule: stub,
     NestPinoModule: stub,

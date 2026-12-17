@@ -1,3 +1,5 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
 import { RoutingKey } from "@common/@types/index.js";
 import { BaseRepository } from "@common/database/index.js";
 import { CursorPaginationDto } from "@common/dtos/index.js";
@@ -9,7 +11,6 @@ import { MikroORM, RequestContext } from "@mikro-orm/core";
 import { InjectRepository } from "@mikro-orm/nestjs";
 import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { JwtService } from "@nestjs/jwt";
 import { CircuitOpenError, type ResiliencePolicy, ResilienceService } from "@nestjs/resilience";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { Observable } from "rxjs";
@@ -18,7 +19,7 @@ import { catchError, from, map, mergeMap, of, switchMap, throwError } from "rxjs
 import { SubscribeNewsletterDto } from "./dto/index.js";
 import type { NewsLetterMessage } from "./newsletter.message.js";
 
-const UNSUBSCRIBE_LINK_EXPIRY = "365d";
+const UNSUBSCRIBE_LINK_EXPIRY_MS = 365 * 24 * 60 * 60 * 1000;
 
 const SUBSCRIBER_BATCH_SIZE = 500;
 
@@ -44,7 +45,6 @@ export class NewsLetterService extends BaseService<NewsLetter, CursorPaginationD
     private readonly amqpConnection: AmqpConnection,
     private readonly configService: ConfigService<Configs, true>,
     private readonly orm: MikroORM,
-    private readonly jwtService: JwtService,
     resilience: ResilienceService,
   ) {
     super(newsLetterRepository);
@@ -138,10 +138,7 @@ export class NewsLetterService extends BaseService<NewsLetter, CursorPaginationD
    * @param subscriber - The subscriber the link is for.
    */
   async unsubscribeUrl(subscriber: Subscriber): Promise<string> {
-    const token = await this.jwtService.signAsync(
-      { type: "unsubscribe" },
-      { expiresIn: UNSUBSCRIBE_LINK_EXPIRY, subject: subscriber.idx! },
-    );
+    const token = this.signUnsubscribeToken(subscriber.idx!);
     const url = this.configService.get("app.url", { infer: true });
     const prefix = this.configService.get("app.prefix", { infer: true });
 
@@ -154,21 +151,52 @@ export class NewsLetterService extends BaseService<NewsLetter, CursorPaginationD
    * @throws BadRequestException when the token is invalid, expired or not an unsubscribe token.
    */
   unSubscribeWithToken(token: string): Observable<{ message: string }> {
-    return from(this.jwtService.verifyAsync<{ sub?: string; type?: string }>(token)).pipe(
+    return from(Promise.resolve().then(() => this.verifyUnsubscribeToken(token))).pipe(
       catchError(() =>
         throwError(() => new BadRequestException(translate("exception.badRequest"))),
       ),
-      switchMap((payload) => {
-        if (payload.type !== "unsubscribe" || !payload.sub)
-          return throwError(() => new BadRequestException(translate("exception.badRequest")));
-
-        return from(this.subscriberRepository.findOne({ idx: payload.sub }));
-      }),
+      switchMap((payload) => from(this.subscriberRepository.findOne({ idx: payload.sub }))),
       switchMap((subscriber) =>
         subscriber ? this.subscriberRepository.softRemoveAndFlush(subscriber) : of(null),
       ),
       map(() => ({ message: "You have been unsubscribed" })),
     );
+  }
+
+  private signUnsubscribeToken(sub: string): string {
+    const payload = Buffer.from(
+      JSON.stringify({ exp: Date.now() + UNSUBSCRIBE_LINK_EXPIRY_MS, sub, type: "unsubscribe" }),
+    ).toString("base64url");
+    const sig = createHmac("sha256", this.configService.get("jwt.secret", { infer: true }))
+      .update(payload)
+      .digest("base64url");
+
+    return `${payload}.${sig}`;
+  }
+
+  private verifyUnsubscribeToken(token: string): { sub: string } {
+    const [payload, sig] = token.split(".");
+    if (!payload || !sig) throw new BadRequestException(translate("exception.badRequest"));
+
+    const expected = createHmac("sha256", this.configService.get("jwt.secret", { infer: true }))
+      .update(payload)
+      .digest("base64url");
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expected);
+
+    if (a.length !== b.length || !timingSafeEqual(a, b))
+      throw new BadRequestException(translate("exception.badRequest"));
+
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      exp?: number;
+      sub?: string;
+      type?: string;
+    };
+
+    if (parsed.type !== "unsubscribe" || !parsed.sub || !parsed.exp || parsed.exp < Date.now())
+      throw new BadRequestException(translate("exception.badRequest"));
+
+    return { sub: parsed.sub };
   }
 
   /**
