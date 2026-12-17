@@ -1,5 +1,4 @@
 import { PaginationResponse } from "@common/@types/index.js";
-import { Action } from "@common/@types/index.js";
 import {
   ApiPaginatedResponse,
   GenericController,
@@ -10,7 +9,8 @@ import {
 import { CursorPaginationDto } from "@common/dtos/index.js";
 import { User } from "@entities";
 import { Comment, Post as PostEntity } from "@entities";
-import { CheckPolicies, GenericPolicyHandler } from "@lib/casl/index.js";
+import { CommentPolicy, PostPolicy } from "@lib/authorization/index.js";
+import { Can } from "@nestjs/authorization";
 import { Body, Delete, Get, Param, Patch, Post, Query } from "@nestjs/common";
 import { Observable } from "rxjs";
 
@@ -24,18 +24,21 @@ export class PostController {
   constructor(private readonly postService: PostService) {}
 
   @Get()
+  @Can.Anyone()
   @ApiPaginatedResponse(PostEntity)
   findAll(@Query() dto: CursorPaginationDto): Observable<PaginationResponse<PostEntity>> {
     return this.postService.findAll(dto);
   }
 
   @Get("search")
+  @Can.Anyone()
   @ApiPaginatedResponse(PostEntity)
   search(@Query() dto: SearchPostsDto): Observable<PaginationResponse<PostEntity>> {
     return this.postService.search(dto);
   }
 
   @Get(":slug")
+  @Can.Anyone()
   @SwaggerResponse({
     notFound: POST_NOT_FOUND,
     operation: "Post fetch",
@@ -46,6 +49,7 @@ export class PostController {
   }
 
   @Get(":slug/comments")
+  @Can.Anyone()
   @SwaggerResponse({
     notFound: POST_NOT_FOUND,
     operation: "Post comment fetch",
@@ -57,7 +61,7 @@ export class PostController {
 
   @Post()
   @SwaggerResponse({ operation: "create post" })
-  @CheckPolicies(new GenericPolicyHandler(PostEntity, Action.Create))
+  @Can(PostPolicy, "create")
   create(@Body() dto: CreatePostDto, @LoggedInUser() author: User) {
     return this.postService.create(dto, author);
   }
@@ -68,11 +72,13 @@ export class PostController {
     operation: "Post update",
     params: ["slug"],
   })
-  @CheckPolicies(
-    new GenericPolicyHandler(PostEntity, Action.Update, { param: "slug", field: "slug" }),
-  )
-  update(@Param("slug") slug: string, @Body() dto: EditPostDto): Observable<PostEntity> {
-    return this.postService.update(slug, dto);
+  @Can.Anyone()
+  update(
+    @Param("slug") slug: string,
+    @Body() dto: EditPostDto,
+    @LoggedInUser() user: User,
+  ): Observable<PostEntity> {
+    return this.postService.update(slug, dto, user);
   }
 
   @Delete(":slug")
@@ -81,11 +87,9 @@ export class PostController {
     operation: "Post delete",
     params: ["slug"],
   })
-  @CheckPolicies(
-    new GenericPolicyHandler(PostEntity, Action.Delete, { param: "slug", field: "slug" }),
-  )
-  remove(@Param("slug") slug: string): Observable<PostEntity> {
-    return this.postService.remove(slug);
+  @Can.Anyone()
+  remove(@Param("slug") slug: string, @LoggedInUser() user: User): Observable<PostEntity> {
+    return this.postService.remove(slug, user);
   }
 
   @Post(":slug/comments")
@@ -94,7 +98,7 @@ export class PostController {
     operation: "Post comment create",
     params: ["slug"],
   })
-  @CheckPolicies(new GenericPolicyHandler(Comment, Action.Create))
+  @Can(CommentPolicy, "create")
   createComment(
     @LoggedInUser("id") user: number,
     @Param("slug")
@@ -111,17 +115,16 @@ export class PostController {
     operation: "Post comment edit",
     params: ["slug", "commentIdx"],
   })
-  @CheckPolicies(
-    new GenericPolicyHandler(Comment, Action.Delete, { param: "commentIdx", field: "idx" }),
-  )
+  @Can.Anyone()
   editComment(
     @Param("slug") slug: string,
     @UUIDParam("commentIdx")
     commentIndex: string,
     @Body()
     commentData: CreateCommentDto,
+    @LoggedInUser() user: User,
   ) {
-    return this.postService.editComment(slug, commentIndex, commentData);
+    return this.postService.editComment(slug, commentIndex, commentData, user);
   }
 
   @Delete(":slug/comments/:commentIdx")
@@ -130,14 +133,17 @@ export class PostController {
     operation: "Post comment delete",
     params: ["slug", "commentIdx"],
   })
-  @CheckPolicies(
-    new GenericPolicyHandler(Comment, Action.Delete, { param: "commentIdx", field: "idx" }),
-  )
-  deleteComment(@Param("slug") slug: string, @UUIDParam("commentIdx") commentIndex: string) {
-    return this.postService.deleteComment(slug, commentIndex);
+  @Can.Anyone()
+  deleteComment(
+    @Param("slug") slug: string,
+    @UUIDParam("commentIdx") commentIndex: string,
+    @LoggedInUser() user: User,
+  ) {
+    return this.postService.deleteComment(slug, commentIndex, user);
   }
 
   @Post(":slug/favorite")
+  @Can.Anyone()
   @SwaggerResponse({
     notFound: POST_NOT_FOUND,
     operation: "Post favorite",
@@ -148,6 +154,7 @@ export class PostController {
   }
 
   @Delete(":slug/favorite")
+  @Can.Anyone()
   @SwaggerResponse({
     notFound: POST_NOT_FOUND,
     operation: "Post unfavorite",

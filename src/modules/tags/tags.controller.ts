@@ -1,4 +1,4 @@
-import { Action, PaginationResponse } from "@common/@types/index.js";
+import { PaginationResponse } from "@common/@types/index.js";
 import {
   ApiPaginatedResponse,
   GenericController,
@@ -7,8 +7,9 @@ import {
 } from "@common/decorators/index.js";
 import { CursorPaginationDto } from "@common/dtos/index.js";
 import { Tag, User } from "@entities";
-import { CheckPolicies, GenericPolicyHandler } from "@lib/casl/index.js";
+import { TagPolicy } from "@lib/authorization/index.js";
 import { AbstractValidationPipe } from "@lib/crud/crud.controller.js";
+import { Can } from "@nestjs/authorization";
 import { Body, Delete, Get, Param, Patch, Post, Query, UsePipes } from "@nestjs/common";
 import { Observable } from "rxjs";
 
@@ -22,6 +23,7 @@ export class TagsController {
   constructor(private readonly service: TagsService) {}
 
   @Get(":idx")
+  @Can.Anyone()
   @SwaggerResponse({
     notFound: "Item does not exist.",
     operation: "Find item",
@@ -34,6 +36,7 @@ export class TagsController {
   @ApiPaginatedResponse(EditTagDto)
   @UsePipes(new AbstractValidationPipe({ query: CursorPaginationDto }))
   @Get()
+  @Can.Anyone()
   findAll(@Query() query: CursorPaginationDto): Observable<PaginationResponse<Tag>> {
     return this.service.findAll(query);
   }
@@ -41,7 +44,7 @@ export class TagsController {
   @Post()
   @UsePipes(new AbstractValidationPipe({ body: CreateTagDto }))
   @SwaggerResponse({ badRequest: ADMIN_ONLY, operation: "Create tag" })
-  @CheckPolicies(new GenericPolicyHandler(Tag, Action.Create))
+  @Can(TagPolicy, "create")
   create(@Body() body: CreateTagDto, @LoggedInUser() user?: User): Observable<Tag> {
     return this.service.create(body, user);
   }
@@ -49,14 +52,14 @@ export class TagsController {
   @Patch(":idx")
   @UsePipes(new AbstractValidationPipe({ body: EditTagDto }))
   @SwaggerResponse({ badRequest: ADMIN_ONLY, operation: "Update tag", params: ["idx"] })
-  @CheckPolicies(new GenericPolicyHandler(Tag, Action.Update, { field: "idx", param: "idx" }))
+  @Can(TagPolicy, "update")
   update(@Param("idx") index: string, @Body() body: EditTagDto): Observable<Tag> {
     return this.service.update(index, body);
   }
 
   @Delete(":idx")
   @SwaggerResponse({ badRequest: ADMIN_ONLY, operation: "Delete tag", params: ["idx"] })
-  @CheckPolicies(new GenericPolicyHandler(Tag, Action.Delete, { field: "idx", param: "idx" }))
+  @Can(TagPolicy, "delete")
   remove(@Param("idx") index: string): Observable<Tag> {
     return this.service.remove(index);
   }

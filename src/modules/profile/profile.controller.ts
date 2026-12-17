@@ -6,6 +6,7 @@ import {
   SwaggerResponse,
 } from "@common/decorators/index.js";
 import { User } from "@entities";
+import { Can } from "@nestjs/authorization";
 import { Delete, Get, Param, Post } from "@nestjs/common";
 import { Observable } from "rxjs";
 
@@ -19,6 +20,7 @@ export class ProfileController {
 
   @ApplyCustomCache()
   @Get()
+  @Can.Anyone()
   @SwaggerResponse({
     notFound: PROFILE_NOT_FOUND,
     operation: "Profile fetch",
@@ -28,6 +30,7 @@ export class ProfileController {
   }
 
   @Post(":username/follow")
+  @Can.Anyone()
   @SwaggerResponse({
     notFound: PROFILE_NOT_FOUND,
     operation: "Profile follow",
@@ -42,6 +45,7 @@ export class ProfileController {
   }
 
   @Delete(":username/unfollow")
+  @Can.Anyone()
   @SwaggerResponse({
     notFound: PROFILE_NOT_FOUND,
     operation: "Profile unfollow",

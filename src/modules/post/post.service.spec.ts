@@ -1,9 +1,11 @@
 import { PostStateEnum } from "@common/@types/index.js";
 import { Category, Comment, Post, Tag, User } from "@entities";
+import { CommentPolicy, PostPolicy } from "@lib/authorization/index.js";
 import { EntityManager, RequestContext } from "@mikro-orm/core";
 import { getRepositoryToken } from "@mikro-orm/nestjs";
 import { PostgreSqlDriver } from "@mikro-orm/postgresql";
 import {
+  mockAuthorizationService,
   mockCategoryRepo,
   mockCommentRepo,
   mockEm,
@@ -13,6 +15,7 @@ import {
   mockedPost,
   queryDto,
 } from "@mocks";
+import { AuthorizationService } from "@nestjs/authorization";
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { TestingModule } from "@nestjs/testing";
 import { Test } from "@nestjs/testing";
@@ -26,9 +29,11 @@ import { PostService } from "./post.service.js";
 
 describe("postService", () => {
   let service: PostService;
+  const user = { id: 1, roles: [] } as unknown as User;
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    vi.mocked(mockAuthorizationService.authorize).mockResolvedValue(undefined);
 
     // The shared mock returns a `{ user }` wrapper keyed on `title`; PostService
     // looks posts up by slug and expects the entity itself.
@@ -45,6 +50,7 @@ describe("postService", () => {
         CommentService,
         FavoriteService,
         PostPublisherService,
+        { provide: AuthorizationService, useValue: mockAuthorizationService },
         { provide: EntityManager<PostgreSqlDriver>, useValue: mockEm },
 
         {
@@ -139,11 +145,24 @@ describe("postService", () => {
   });
 
   it("should remove post", async () => {
-    const result = await lastValueFrom(service.remove("post-slug"));
+    const result = await lastValueFrom(service.remove("post-slug", user));
 
     expect(result).toMatchObject({ ...mockedPost, isDeleted: true, slug: "post-slug" });
     expect(mockPostRepo.findOne).toHaveBeenCalledWith({ slug: "post-slug" }, { populate: [] });
     expect(mockPostRepo.softRemoveAndFlush).toHaveBeenCalled();
+    expect(mockAuthorizationService.authorize).toHaveBeenCalledWith(
+      PostPolicy,
+      "delete",
+      user,
+      expect.objectContaining({ slug: "post-slug" }),
+    );
+  });
+
+  it("should not remove a post the policy denies", async () => {
+    mockAuthorizationService.authorize.mockRejectedValueOnce(new Error("forbidden"));
+
+    await expect(lastValueFrom(service.remove("post-slug", user))).rejects.toThrow("forbidden");
+    expect(mockPostRepo.softRemoveAndFlush).not.toHaveBeenCalled();
   });
 
   it("should decrement and remove only when the post is already favorited", async () => {
@@ -209,7 +228,7 @@ describe("postService", () => {
     }) as never);
     mockEm.flush.mockResolvedValue(undefined as never);
 
-    await lastValueFrom(service.deleteComment("post-slug", "comment-idx"));
+    await lastValueFrom(service.deleteComment("post-slug", "comment-idx", user));
 
     expect(mockEm.remove).toHaveBeenCalled();
     expect(mockEm.flush).toHaveBeenCalled();
@@ -238,16 +257,18 @@ describe("postService", () => {
 
     // Building the flush observable without returning it means the caller gets
     // `of(post)` back and the rejection is dropped on the floor.
-    await expect(lastValueFrom(service.deleteComment("post-slug", "comment-idx"))).rejects.toThrow(
-      "constraint violation",
-    );
+    await expect(
+      lastValueFrom(service.deleteComment("post-slug", "comment-idx", user)),
+    ).rejects.toThrow("constraint violation");
   });
 
   it("should edit post", async () => {
     mockPostRepo.assign.mockImplementation(((entity: Record<string, unknown>, data: object) =>
       Object.assign(entity, data)) as never);
 
-    const result = await lastValueFrom(service.update("post-slug", { content: "new content" }));
+    const result = await lastValueFrom(
+      service.update("post-slug", { content: "new content" }, user),
+    );
 
     expect(result).toStrictEqual({
       ...mockedPost,
@@ -255,6 +276,12 @@ describe("postService", () => {
       slug: "post-slug",
     });
     expect(mockPostRepo.findOne).toHaveBeenCalledWith({ slug: "post-slug" }, { populate: [] });
+    expect(mockAuthorizationService.authorize).toHaveBeenCalledWith(
+      PostPolicy,
+      "update",
+      user,
+      expect.objectContaining({ slug: "post-slug" }),
+    );
   });
 
   it("should resolve the given tags before assigning them", async () => {
@@ -263,7 +290,7 @@ describe("postService", () => {
       Object.assign(entity, data)) as never);
     mockTagsRepo.find.mockResolvedValue([tag] as never);
 
-    const result = await lastValueFrom(service.update("post-slug", { tags: ["tag-idx"] }));
+    const result = await lastValueFrom(service.update("post-slug", { tags: ["tag-idx"] }, user));
 
     expect(mockTagsRepo.find).toHaveBeenCalledWith({ idx: ["tag-idx"] });
     expect(result).toMatchObject({ tags: [tag] });
@@ -273,7 +300,7 @@ describe("postService", () => {
     mockPostRepo.findOne.mockResolvedValue(null as never);
 
     await expect(
-      lastValueFrom(service.update("missing", { content: "new content" })),
+      lastValueFrom(service.update("missing", { content: "new content" }, user)),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 
@@ -410,7 +437,7 @@ describe("postService", () => {
         Promise.resolve({ ...mockedPost, state: PostStateEnum.DRAFT })) as never);
 
       await expect(
-        lastValueFrom(service.update("post-slug", { state: PostStateEnum.SCHEDULED })),
+        lastValueFrom(service.update("post-slug", { state: PostStateEnum.SCHEDULED }, user)),
       ).rejects.toThrow(BadRequestException);
       expect(mockPostRepo.assign).not.toHaveBeenCalled();
     });
@@ -421,10 +448,14 @@ describe("postService", () => {
 
       await expect(
         lastValueFrom(
-          service.update("post-slug", {
-            publishAt: new Date(Date.now() - 1000),
-            state: PostStateEnum.SCHEDULED,
-          }),
+          service.update(
+            "post-slug",
+            {
+              publishAt: new Date(Date.now() - 1000),
+              state: PostStateEnum.SCHEDULED,
+            },
+            user,
+          ),
         ),
       ).rejects.toThrow(BadRequestException);
     });
@@ -441,7 +472,7 @@ describe("postService", () => {
       mockPostRepo.assign.mockImplementation(((entity: Record<string, unknown>, data: object) =>
         Object.assign(entity, data)) as never);
 
-      await lastValueFrom(service.update("post-slug", { content: "new content" }));
+      await lastValueFrom(service.update("post-slug", { content: "new content" }, user));
 
       expect(mockPostRepo.assign).toHaveBeenCalled();
     });
@@ -615,7 +646,7 @@ describe("postService", () => {
         Object.assign(entity, data)) as never);
 
       const result = await lastValueFrom(
-        service.editComment("post-slug", "comment-idx", { body: "edited" }),
+        service.editComment("post-slug", "comment-idx", { body: "edited" }, user),
       );
 
       expect(mockPostRepo.findOne).toHaveBeenCalledWith(
@@ -625,6 +656,12 @@ describe("postService", () => {
       expect(comment).toMatchObject({ body: "edited" });
       expect(result).toMatchObject({ slug: "post-slug" });
       expect(mockEm.flush).toHaveBeenCalled();
+      expect(mockAuthorizationService.authorize).toHaveBeenCalledWith(
+        CommentPolicy,
+        "update",
+        user,
+        comment,
+      );
     });
   });
 
@@ -640,7 +677,7 @@ describe("postService", () => {
       Promise.resolve(comment)) as never);
     mockCommentRepo.getReference.mockImplementation((() => comment) as never);
 
-    const result = await lastValueFrom(service.deleteComment("post-slug", "comment-idx"));
+    const result = await lastValueFrom(service.deleteComment("post-slug", "comment-idx", user));
 
     expect(mockEm.remove).not.toHaveBeenCalled();
     expect(result).toMatchObject({ slug: "post-slug" });

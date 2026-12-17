@@ -1,6 +1,6 @@
 import type { File } from "@common/@types/index.js";
 import { PaginationResponse } from "@common/@types/index.js";
-import { Action, Roles } from "@common/@types/index.js";
+import { Roles } from "@common/@types/index.js";
 import {
   ApiFile,
   ApiPaginatedResponse,
@@ -13,7 +13,8 @@ import {
 import { CursorPaginationDto } from "@common/dtos/index.js";
 import { fileValidatorPipe } from "@common/misc/index.js";
 import { User } from "@entities";
-import { CheckPolicies, GenericPolicyHandler } from "@lib/casl/index.js";
+import { UserPolicy } from "@lib/authorization/index.js";
+import { Can } from "@nestjs/authorization";
 import { Body, Delete, Get, Put as Patch, Post, Query, UploadedFile } from "@nestjs/common";
 import { Resilience } from "@nestjs/resilience";
 import { Observable } from "rxjs";
@@ -29,6 +30,7 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Post("refer")
+  @Can.Anyone()
   @SwaggerResponse({
     badRequest: EMAIL_ALREADY_REGISTERED,
     operation: "User Refer",
@@ -39,12 +41,13 @@ export class UserController {
 
   @ApiPaginatedResponse(User)
   @Get()
-  @CheckPolicies(new GenericPolicyHandler(User, Action.Read))
+  @Can(UserPolicy, "read")
   findAll(@Query() PaginationDto: CursorPaginationDto): Observable<PaginationResponse<User>> {
     return this.userService.findAll(PaginationDto);
   }
 
   @Public()
+  @Can.Anyone()
   @Post("register")
   @SwaggerResponse({
     badRequest: EMAIL_ALREADY_REGISTERED,
@@ -73,7 +76,7 @@ export class UserController {
     operation: "User fetch",
     params: ["idx"],
   })
-  @CheckPolicies(new GenericPolicyHandler(User, Action.Read))
+  @Can(UserPolicy, "read")
   findOne(@UUIDParam("idx") index: string): Observable<User> {
     return this.userService.findOne(index);
   }
@@ -83,7 +86,7 @@ export class UserController {
     badRequest: EMAIL_ALREADY_REGISTERED,
     operation: "User create",
   })
-  @CheckPolicies(new GenericPolicyHandler(User, Action.Create))
+  @Can(UserPolicy, "create")
   @Resilience("cloudinary")
   @ApiFile({ fieldName: "avatar", required: true })
   create(
@@ -100,16 +103,17 @@ export class UserController {
     operation: "User edit",
     params: ["idx"],
   })
-  @CheckPolicies(new GenericPolicyHandler(User, Action.Update, { param: "idx", field: "idx" }))
+  @Can.Anyone()
   @Resilience("cloudinary")
   update(
     @UUIDParam("idx") index: string,
     @Body()
     dto: EditUserDto,
+    @LoggedInUser() user: User,
     @UploadedFile(fileValidatorPipe({ required: false }))
     image?: File,
   ): Observable<User> {
-    return this.userService.update(index, dto, image);
+    return this.userService.update(index, dto, user, image);
   }
 
   @Delete(":idx")
@@ -118,7 +122,7 @@ export class UserController {
     operation: "User delete",
     params: ["idx"],
   })
-  @CheckPolicies(new GenericPolicyHandler(User, Action.Delete, { param: "idx", field: "idx" }))
+  @Can(UserPolicy, "delete")
   remove(@UUIDParam("idx") index: string): Observable<User> {
     return this.userService.remove(index);
   }

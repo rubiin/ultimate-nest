@@ -1,12 +1,14 @@
 import { OtpPurpose } from "@common/@types/index.js";
 import { OtpLog, Protocol, Referral, User } from "@entities";
 import { AmqpConnection } from "@golevelup/nestjs-rabbitmq";
+import { UserPolicy } from "@lib/authorization/index.js";
 import { VerifyEmailMail, WelcomeMail } from "@lib/mail/index.js";
 import { EntityManager } from "@mikro-orm/core";
 import { getRepositoryToken } from "@mikro-orm/nestjs";
 import { PostgreSqlDriver } from "@mikro-orm/postgresql";
 import {
   mockAmqConnection,
+  mockAuthorizationService,
   mockCloudinaryService,
   mockConfigService,
   mockEm,
@@ -22,6 +24,7 @@ import {
   trackMockTransaction,
 } from "@mocks";
 import { OtpService } from "@modules/otp/index.js";
+import { AuthorizationService } from "@nestjs/authorization";
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Mailer } from "@nestjs/mail";
@@ -35,9 +38,11 @@ import { UserService } from "./user.service.js";
 
 describe("userService", () => {
   let service: UserService;
+  const user = { id: 1 } as User;
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    vi.mocked(mockAuthorizationService.authorize).mockResolvedValue(undefined);
 
     // Shared mocks return a `{ user }` wrapper used by the auth specs; userService
     // works with the entity itself, so shape it per-suite.
@@ -87,6 +92,7 @@ describe("userService", () => {
           useValue: mockEm as unknown as EntityManager<PostgreSqlDriver>,
         },
         { provide: ResilienceService, useValue: mockResilienceService },
+        { provide: AuthorizationService, useValue: mockAuthorizationService },
       ],
     }).compile();
 
@@ -186,7 +192,7 @@ describe("userService", () => {
 
   it("should edit user", async () => {
     const result = await lastValueFrom(
-      service.update("userId", { firstName: "updated" }, mockFile as never),
+      service.update("userId", { firstName: "updated" }, user, mockFile as never),
     );
 
     expect(result).toMatchObject({
@@ -197,10 +203,25 @@ describe("userService", () => {
     });
     expect(mockUserRepo.assign).toHaveBeenCalled();
     expect(mockEm.flush).toHaveBeenCalled();
+    expect(mockAuthorizationService.authorize).toHaveBeenCalledWith(
+      UserPolicy,
+      "update",
+      user,
+      expect.objectContaining({ idx: "userId" }),
+    );
+  });
+
+  it("should not edit a user the policy denies", async () => {
+    mockAuthorizationService.authorize.mockRejectedValueOnce(new Error("forbidden"));
+
+    await expect(
+      lastValueFrom(service.update("userId", { firstName: "updated" }, user)),
+    ).rejects.toThrow("forbidden");
+    expect(mockUserRepo.assign).not.toHaveBeenCalled();
   });
 
   it("should edit user when no file is attached", async () => {
-    const result = await lastValueFrom(service.update("userId", { firstName: "updated" }));
+    const result = await lastValueFrom(service.update("userId", { firstName: "updated" }, user));
 
     expect(result).toMatchObject({
       ...mockedUser,

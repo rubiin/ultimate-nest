@@ -14,7 +14,6 @@ vi.mock("@lib/index.js", () => {
 
   return {
     NestCacheModule: stub,
-    NestCaslModule: stub,
     NestCloudinaryModule: stub,
     NestConfigModule: stub,
     NestHttpModule: stub,

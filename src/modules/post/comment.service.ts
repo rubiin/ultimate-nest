@@ -1,9 +1,11 @@
 import { BaseRepository } from "@common/database/index.js";
 import { Comment, Post, User } from "@entities";
+import { CommentPolicy } from "@lib/authorization/index.js";
 import { itemDoesNotExistKey, translate } from "@lib/i18n/index.js";
 import { AutoPath, EntityKey, EntityManager } from "@mikro-orm/core";
 import { InjectRepository } from "@mikro-orm/nestjs";
 import { PostgreSqlDriver, ref } from "@mikro-orm/postgresql";
+import { AuthorizationService } from "@nestjs/authorization";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { Observable } from "rxjs";
 import { forkJoin, from, map, of, switchMap, throwError } from "rxjs";
@@ -20,6 +22,7 @@ export class CommentService {
     private readonly userRepository: BaseRepository<User>,
     @InjectRepository(Comment)
     private readonly commentRepository: BaseRepository<Comment>,
+    private readonly authorizationService: AuthorizationService,
   ) {}
 
   /** Loads the post or raises the same 404 the rest of the module uses. */
@@ -107,17 +110,27 @@ export class CommentService {
    * @returns The `editComment` method is returning an Observable that emits the updated post data after
    * editing the comment specified by `commentIndex` in the post specified by `slug`.
    */
-  editComment(slug: string, commentIndex: string, commentData: CreateCommentDto): Observable<Post> {
+  editComment(
+    slug: string,
+    commentIndex: string,
+    commentData: CreateCommentDto,
+    user: User,
+  ): Observable<Post> {
     return this.findOne(slug, ["comments"]).pipe(
-      switchMap((_post) => {
-        return from(this.commentRepository.findOneOrFail({ idx: commentIndex })).pipe(
+      switchMap((post) =>
+        from(this.commentRepository.findOneOrFail({ idx: commentIndex })).pipe(
+          switchMap((comment) =>
+            from(this.authorizationService.authorize(CommentPolicy, "update", user, comment)).pipe(
+              map(() => comment),
+            ),
+          ),
           switchMap((comment) => {
             this.commentRepository.assign(comment, commentData);
 
-            return from(this.em.flush()).pipe(map(() => _post));
+            return from(this.em.flush()).pipe(map(() => post));
           }),
-        );
-      }),
+        ),
+      ),
     );
   }
 
@@ -127,11 +140,16 @@ export class CommentService {
    * @param commentIndex - The id of the comment to be deleted
    * @returns A post with the comment removed.
    */
-  deleteComment(slug: string, commentIndex: string): Observable<Post> {
+  deleteComment(slug: string, commentIndex: string, user: User): Observable<Post> {
     return forkJoin([
       this.findOne(slug),
       from(this.commentRepository.findOneOrFail({ idx: commentIndex })),
     ]).pipe(
+      switchMap(([post, comment]) =>
+        from(this.authorizationService.authorize(CommentPolicy, "delete", user, comment)).pipe(
+          map(() => [post, comment] as const),
+        ),
+      ),
       switchMap(([post, comment]) => {
         const commentReference = this.commentRepository.getReference(comment.id);
 

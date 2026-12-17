@@ -4,6 +4,7 @@ import { BaseRepository } from "@common/database/index.js";
 import { CursorPaginationDto } from "@common/dtos/index.js";
 import { Referral, User } from "@entities";
 import { AmqpConnection, RabbitSubscribe } from "@golevelup/nestjs-rabbitmq";
+import { UserPolicy } from "@lib/authorization/index.js";
 import { rabbitmq } from "@lib/config/configs/index.js";
 import { itemDoesNotExistKey, translate } from "@lib/i18n/index.js";
 import { VerifyEmailMail, WelcomeMail, type WelcomeMailData } from "@lib/mail/index.js";
@@ -13,6 +14,7 @@ import { InjectRepository } from "@mikro-orm/nestjs";
 import { PostgreSqlDriver } from "@mikro-orm/postgresql";
 import { ref } from "@mikro-orm/postgresql";
 import { OtpService } from "@modules/otp/index.js";
+import { AuthorizationService } from "@nestjs/authorization";
 import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Mailer } from "@nestjs/mail";
@@ -49,6 +51,7 @@ export class UserService {
     private readonly mailer: Mailer,
     private readonly em: EntityManager<PostgreSqlDriver>,
     resilience: ResilienceService,
+    private readonly authorizationService: AuthorizationService,
   ) {
     this.mailPolicy = resilience.preset("mail");
     this.rabbitPolicy = resilience.preset("rabbitmq");
@@ -228,22 +231,27 @@ export class UserService {
    * @param image - IFile
    * @returns Observable<User>
    */
-  update(index: string, dto: EditUserDto, image?: IFile): Observable<User> {
+  update(index: string, dto: EditUserDto, user: User, image?: IFile): Observable<User> {
     return this.findOne(index).pipe(
-      switchMap((user) => {
+      switchMap((target) =>
+        from(this.authorizationService.authorize(UserPolicy, "update", user, target)).pipe(
+          map(() => target),
+        ),
+      ),
+      switchMap((target) => {
         // `image` is optional, so the no-file path needs to fall through to a
         // flush rather than to an undefined observable.
         const uploadImage$: Observable<string | null> = image
           ? from(this.cloudinaryService.uploadFile(image)).pipe(map(({ url }) => url as string))
           : of(null);
 
-        this.userRepository.assign(user, dto);
+        this.userRepository.assign(target, dto);
 
         return uploadImage$.pipe(
           switchMap((url) => {
-            if (url) user.avatar = url;
+            if (url) target.avatar = url;
 
-            return from(this.userRepository.getEntityManager().flush()).pipe(map(() => user));
+            return from(this.userRepository.getEntityManager().flush()).pipe(map(() => target));
           }),
         );
       }),

@@ -24,13 +24,13 @@ Most decorators are combination of multiple decorators to make code more lesser
 
 Most decorators are combination of multiple decorators to make code more lesser
 
-| Decorator                                    | Description                                                                                                                                               |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@Public()`                                  | Adding this to a controller method marks that controller as public and wont require any credentials for usage                                             |
-| `@LoggedInUser()`                            | Use this to retrieve current logged in user                                                                                                               |
-| `@Auth()`                                    | Applies Jwt guard and casl guard along with swagger decoartores for auth. Using this on a controller or controller method makes them protected with `jwt` |
-| `@NoCache()`                                 | This decorator is used to mark a controller (`GET`) to be not cached by global caching                                                                    |
-| `@ApiFile(opts?: IApiFile)`                  | Use this decorator to set correct swagger definition for your route if it contains file.                                                                  |
-| `@ApiPaginatedResponse(entity,descriptions)` | use this decorator for swagger definition for a paginated list                                                                                            |
-| `@Trim()`                                    | Trims the value/values if used in dto                                                                                                                     |
-| `@Sanitize()`                                | Sanitizes the value/values if used in dto . Uses `dompurify` for sanitization                                                                             |
+| Decorator                                    | Description                                                                                                                                                        |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@Public()`                                  | Adding this to a controller method marks that controller as public and wont require any credentials for usage                                                      |
+| `@LoggedInUser()`                            | Use this to retrieve current logged in user                                                                                                                        |
+| `@Auth()`                                    | Applies Jwt guard and authorization guard along with swagger decoartores for auth. Using this on a controller or controller method makes them protected with `jwt` |
+| `@NoCache()`                                 | This decorator is used to mark a controller (`GET`) to be not cached by global caching                                                                             |
+| `@ApiFile(opts?: IApiFile)`                  | Use this decorator to set correct swagger definition for your route if it contains file.                                                                           |
+| `@ApiPaginatedResponse(entity,descriptions)` | use this decorator for swagger definition for a paginated list                                                                                                     |
+| `@Trim()`                                    | Trims the value/values if used in dto                                                                                                                              |
+| `@Sanitize()`                                | Sanitizes the value/values if used in dto . Uses `dompurify` for sanitization                                                                                      |

@@ -9,6 +9,7 @@ import { BaseEntity } from "@common/database/index.js";
 import { ApiPaginatedResponse, LoggedInUser, SwaggerResponse } from "@common/decorators/index.js";
 import { AppUtils } from "@common/helpers/index.js";
 import { User } from "@entities";
+import { Can } from "@nestjs/authorization";
 import { ArgumentMetadata, Type } from "@nestjs/common";
 import {
   Body,
@@ -81,6 +82,7 @@ export function ControllerFactory<
     protected service!: BaseService<T, Q, C, U>;
 
     @Get(":idx")
+    @Can.Anyone()
     @SwaggerResponse({
       notFound: "Item does not exist.",
       operation: "Find item",
@@ -93,6 +95,7 @@ export function ControllerFactory<
     @ApiPaginatedResponse(updateDto)
     @UsePipes(queryPipe)
     @Get()
+    @Can.Anyone()
     findAll(@Query() query: Q): Observable<PaginationResponse<T>> {
       return this.service.findAll(query);
     }
@@ -105,6 +108,7 @@ export function ControllerFactory<
     })
     @UsePipes(createPipe)
     @Post()
+    @Can.Anyone()
     create(@Body() body: C, @LoggedInUser() user?: User): Observable<T> {
       return this.service.create(body, user);
     }
@@ -118,6 +122,7 @@ export function ControllerFactory<
     })
     @UsePipes(updatePipe)
     @Patch(":idx")
+    @Can.Anyone()
     update(@Param("idx") index: string, @Body() body: U): Observable<T> {
       return this.service.update(index, body);
     }
@@ -129,6 +134,7 @@ export function ControllerFactory<
       response: updateDto,
     })
     @Delete(":idx")
+    @Can.Anyone()
     remove(@Param("idx") index: string): Observable<T> {
       return this.service.remove(index);
     }

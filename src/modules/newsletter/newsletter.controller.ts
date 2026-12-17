@@ -2,6 +2,7 @@ import { GenericController, Public, SwaggerResponse } from "@common/decorators/i
 import { CursorPaginationDto } from "@common/dtos/index.js";
 import { NewsLetter, Subscriber } from "@entities";
 import { ControllerFactory } from "@lib/crud/crud.controller.js";
+import { Can } from "@nestjs/authorization";
 import { Body, Delete, Get, Param, Post } from "@nestjs/common";
 import { Observable } from "rxjs";
 
@@ -21,6 +22,7 @@ export class NewsLetterController extends ControllerFactory<
   }
 
   @Post("subscribe")
+  @Can.Anyone()
   @SwaggerResponse({
     badRequest: "Subscription already exist.",
     operation: "Subscribe to newsletter",
@@ -30,6 +32,7 @@ export class NewsLetterController extends ControllerFactory<
   }
 
   @Public()
+  @Can.Anyone()
   @Get("unsubscribe/:token")
   @SwaggerResponse({
     badRequest: "The link is invalid or has expired.",
@@ -41,6 +44,7 @@ export class NewsLetterController extends ControllerFactory<
   }
 
   @Delete("unsubscribe")
+  @Can.Anyone()
   @SwaggerResponse({
     notFound: "Subscription does not exist.",
     operation: "Subscribe to newsletter",

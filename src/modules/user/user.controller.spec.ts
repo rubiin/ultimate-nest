@@ -65,13 +65,14 @@ describe("UserController", () => {
     expect(service.findOne).toHaveBeenCalledWith("user-1");
   });
 
-  it("updates a user, passing the optional avatar through", () => {
+  it("updates a user, passing the logged-in user and optional avatar through", () => {
     const dto = { email: "b@example.com" } as never;
     const image = { mimetype: "image/png" } as never;
+    const user = { id: 1 } as User;
 
-    controller.update("user-1", dto, image);
+    controller.update("user-1", dto, user, image);
 
-    expect(service.update).toHaveBeenCalledWith("user-1", dto, image);
+    expect(service.update).toHaveBeenCalledWith("user-1", dto, user, image);
   });
 
   it("removes a user", () => {

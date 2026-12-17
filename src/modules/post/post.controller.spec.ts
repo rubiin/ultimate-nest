@@ -1,4 +1,4 @@
-import { Post as PostEntity } from "@entities";
+import { Post as PostEntity, User } from "@entities";
 import { createMock } from "@golevelup/ts-vitest";
 import { of } from "rxjs";
 
@@ -63,18 +63,21 @@ describe("PostController", () => {
     expect(service.create).toHaveBeenCalledWith(dto, author);
   });
 
-  it("updates a post", () => {
+  it("updates a post on behalf of the logged-in user", () => {
     const dto = { content: "edited" } as never;
+    const user = { id: 1 } as User;
 
-    controller.update("post-slug", dto);
+    controller.update("post-slug", dto, user);
 
-    expect(service.update).toHaveBeenCalledWith("post-slug", dto);
+    expect(service.update).toHaveBeenCalledWith("post-slug", dto, user);
   });
 
-  it("removes a post", () => {
-    controller.remove("post-slug");
+  it("removes a post on behalf of the logged-in user", () => {
+    const user = { id: 1 } as User;
 
-    expect(service.remove).toHaveBeenCalledWith("post-slug");
+    controller.remove("post-slug", user);
+
+    expect(service.remove).toHaveBeenCalledWith("post-slug", user);
   });
 
   it("adds a comment using the logged-in user's id", () => {
@@ -85,18 +88,21 @@ describe("PostController", () => {
     expect(service.addComment).toHaveBeenCalledWith(7, "post-slug", dto);
   });
 
-  it("edits a comment", () => {
+  it("edits a comment on behalf of the logged-in user", () => {
     const dto = { body: "edited" } as never;
+    const user = { id: 1 } as User;
 
-    controller.editComment("post-slug", "comment-idx", dto);
+    controller.editComment("post-slug", "comment-idx", dto, user);
 
-    expect(service.editComment).toHaveBeenCalledWith("post-slug", "comment-idx", dto);
+    expect(service.editComment).toHaveBeenCalledWith("post-slug", "comment-idx", dto, user);
   });
 
-  it("deletes a comment", () => {
-    controller.deleteComment("post-slug", "comment-idx");
+  it("deletes a comment on behalf of the logged-in user", () => {
+    const user = { id: 1 } as User;
 
-    expect(service.deleteComment).toHaveBeenCalledWith("post-slug", "comment-idx");
+    controller.deleteComment("post-slug", "comment-idx", user);
+
+    expect(service.deleteComment).toHaveBeenCalledWith("post-slug", "comment-idx", user);
   });
 
   it("favorites a post", () => {

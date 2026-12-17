@@ -42,7 +42,7 @@ read [here](https://betterprogramming.pub/observables-vs-promises-which-one-shou
 - 📱 [**NestJS**](https://docs.nestjs.com) and 🎉 [**TypeScript**](https://www.typescriptlang.org/)
 - 🏪 [**MikroORM**](https://mikro-orm.io/) on 🐘 [**PostgreSQL**](https://www.postgresql.org/), with migrations and seeders
 - 🗝 **Authentication** with JWT access and refresh tokens, OAuth (Google, Facebook), 2FA (TOTP), email verification and session management
-- 🏬 [**Authorization**](https://github.com/stalniy/casl) - RBAC with CASL
+- 🏬 [**Authorization**](https://docs.nestjs.com/security/authorization) - Policy-based RBAC with @nestjs/authorization
 - 🐇 **RabbitMQ** for background jobs and 🧠 **Redis** for caching
 - 📧 **Mail** with templates (SMTP or SES), 💬 [**Twilio**](https://github.com/twilio/twilio-node) and Firebase config, Cloudinary and Minio uploads, Stripe webhooks
 - 🛡️ [**Resilience**](https://docs.nestjs.com/reliability/resilience) — timeouts, circuit breakers, bulkheads and fallbacks around Cloudinary, mail and RabbitMQ
@@ -117,7 +117,7 @@ ultimate-nest
 │   ├── main.ts         Entry point
 │   ├── common          Shared code: database base classes, decorators, guards, pipes, DTOs, types
 │   ├── entities        MikroORM entities
-│   ├── lib             Standalone modules: config, mail, i18n, jwt, cache, casl, rabbit, ...
+│   ├── lib             Standalone modules: config, mail, i18n, jwt, cache, authorization, rabbit, ...
 │   ├── modules         Feature modules: auth, user, post, newsletter, chat, ...
 │   ├── resources       Static files: i18n, mail templates
 │   └── _mocks_         Shared mocks for unit tests

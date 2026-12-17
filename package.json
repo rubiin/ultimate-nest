@@ -3,7 +3,7 @@
   "version": "2.9.1",
   "description": "NestJS + MikroORM blog example with batteries included",
   "keywords": [
-    "casl",
+    "authorization",
     "jest",
     "jsonwebtoken",
     "jwt",
@@ -57,7 +57,6 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
   },
   "dependencies": {
-    "@casl/ability": "^7.1.4",
     "@date-fns/utc": "^2.1.1",
     "@golevelup/nestjs-rabbitmq": "^9.3.0",
     "@golevelup/nestjs-stripe": "^3.0.0",
@@ -70,6 +69,7 @@
     "@mikro-orm/postgresql": "^7.2.15",
     "@mikro-orm/reflection": "^7.2.15",
     "@mikro-orm/sql-highlighter": "^1.0.1",
+    "@nestjs/authorization": "^1.0.0",
     "@nestjs/axios": "^12.0.2",
     "@nestjs/cache-manager": "^12.0.5",
     "@nestjs/common": "^12.7.2",

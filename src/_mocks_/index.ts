@@ -15,6 +15,7 @@ import { PostgreSqlDriver } from "@mikro-orm/postgresql";
 import { ref } from "@mikro-orm/postgresql";
 import { RefreshTokensRepository } from "@modules/token/refresh-tokens.repository.js";
 import { TokensService } from "@modules/token/tokens.service.js";
+import { AuthorizationService } from "@nestjs/authorization";
 import { CallHandler, ExecutionContext } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Reflector } from "@nestjs/core";
@@ -176,6 +177,8 @@ export const mockReflector = createMock<Reflector>();
 export const mockPolicy = {
   execute: vi.fn((fn: () => unknown) => Promise.resolve().then(fn)),
 } as unknown as ResiliencePolicy;
+
+export const mockAuthorizationService = createMock<AuthorizationService>();
 
 export const mockResilienceService = createMock<ResilienceService>({
   preset: vi.fn(() => mockPolicy),

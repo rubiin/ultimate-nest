@@ -154,7 +154,7 @@ src/
     helpers/         HelperService and util fns (a directory, not helpers.ts)
     guards/ interceptors/ filters/ pipes/ middlewares/ swagger/ constant/ misc/
   entities/          MikroORM entities (*.entity.ts)
-  lib/               standalone service modules (casl, jwt, mailer, i18n, cache, ...)
+  lib/               standalone service modules (authorization, jwt, mailer, i18n, cache, ...)
   modules/           feature modules: auth, user, post, category, tags, newsletter,
                      token, profile, chat, health, shared
   _mocks_/           test mocks (path alias @mocks)

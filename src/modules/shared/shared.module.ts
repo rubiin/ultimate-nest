@@ -1,9 +1,9 @@
 import { CustomThrottlerGuard } from "@common/guards/index.js";
 import { AppUtils } from "@common/helpers/index.js";
 import { ClearCacheInterceptor, HttpCacheInterceptor } from "@common/interceptors/index.js";
+import { CommentPolicy, PostPolicy, TagPolicy, UserPolicy } from "@lib/authorization/index.js";
 import {
   NestCacheModule,
-  NestCaslModule,
   NestCloudinaryModule,
   NestConfigModule,
   NestHttpModule,
@@ -17,6 +17,7 @@ import {
   NestThrottlerModule,
   OrmModule,
 } from "@lib/index.js";
+import { AuthorizationModule } from "@nestjs/authorization";
 import { Module } from "@nestjs/common";
 import { APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
 import { I18nValidationPipe } from "@nestjs/i18n";
@@ -37,7 +38,12 @@ import { ScheduleModule } from "@nestjs/schedule";
     NestI18nModule,
     NestCloudinaryModule,
     NestCacheModule,
-    NestCaslModule,
+    // `Auth()` lists `AuthorizationGuard` after `JwtAuthGuard` so the policies see the
+    // authenticated user; a global guard would run first and read every caller as a guest.
+    AuthorizationModule.forRoot({
+      globalGuard: false,
+      policies: [UserPolicy, PostPolicy, CommentPolicy, TagPolicy],
+    }),
     NestThrottlerModule,
     NestRabbitModule,
     NestHttpModule,

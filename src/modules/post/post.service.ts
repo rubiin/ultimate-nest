@@ -3,11 +3,13 @@ import { PostStateEnum, QueryOrder } from "@common/@types/index.js";
 import { BaseRepository } from "@common/database/index.js";
 import { CursorPaginationDto } from "@common/dtos/index.js";
 import { Category, Comment, Post, Tag, User } from "@entities";
+import { PostPolicy } from "@lib/authorization/index.js";
 import { itemDoesNotExistKey, translate } from "@lib/i18n/index.js";
 import { AutoPath, EntityKey } from "@mikro-orm/core";
 import { EntityManager, raw } from "@mikro-orm/core";
 import { InjectRepository } from "@mikro-orm/nestjs";
 import { PostgreSqlDriver } from "@mikro-orm/postgresql";
+import { AuthorizationService } from "@nestjs/authorization";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { omit } from "helper-fns";
 import { Observable } from "rxjs";
@@ -31,6 +33,7 @@ export class PostService {
     private readonly favoriteService: FavoriteService,
     private readonly commentService: CommentService,
     private readonly publisherService: PostPublisherService,
+    private readonly authorizationService: AuthorizationService,
   ) {}
 
   /**
@@ -174,8 +177,13 @@ export class PostService {
    * @param dto - EditPostDto
    * @returns Observable<Post>
    */
-  update(slug: string, dto: EditPostDto): Observable<Post> {
+  update(slug: string, dto: EditPostDto, user: User): Observable<Post> {
     return this.findOne(slug).pipe(
+      switchMap((post) =>
+        from(this.authorizationService.authorize(PostPolicy, "update", user, post)).pipe(
+          map(() => post),
+        ),
+      ),
       switchMap((post) => {
         this.assertSchedule(dto, post);
 
@@ -215,8 +223,13 @@ export class PostService {
    * @param slug - string - The slug of the post to delete.
    * @returns Observable<Post>
    */
-  remove(slug: string): Observable<Post> {
+  remove(slug: string, user: User): Observable<Post> {
     return this.findOne(slug).pipe(
+      switchMap((post) =>
+        from(this.authorizationService.authorize(PostPolicy, "delete", user, post)).pipe(
+          map(() => post),
+        ),
+      ),
       switchMap((post) => {
         return this.postRepository.softRemoveAndFlush(post).pipe(map(() => post));
       }),
@@ -244,12 +257,17 @@ export class PostService {
   }
 
   /** Updates a comment belonging to the post. */
-  editComment(slug: string, commentIndex: string, commentData: CreateCommentDto): Observable<Post> {
-    return this.commentService.editComment(slug, commentIndex, commentData);
+  editComment(
+    slug: string,
+    commentIndex: string,
+    commentData: CreateCommentDto,
+    user: User,
+  ): Observable<Post> {
+    return this.commentService.editComment(slug, commentIndex, commentData, user);
   }
 
   /** Deletes a comment belonging to the post. */
-  deleteComment(slug: string, commentIndex: string): Observable<Post> {
-    return this.commentService.deleteComment(slug, commentIndex);
+  deleteComment(slug: string, commentIndex: string, user: User): Observable<Post> {
+    return this.commentService.deleteComment(slug, commentIndex, user);
   }
 }

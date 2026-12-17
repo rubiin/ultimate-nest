@@ -18,6 +18,7 @@ import {
   extractCookie,
 } from "@modules/auth/strategies/cookie-token.extractor.js";
 import { TokensService } from "@modules/token/tokens.service.js";
+import { Can } from "@nestjs/authorization";
 import {
   Body,
   BadRequestException,
@@ -88,6 +89,7 @@ export class AuthController {
   }
 
   @Auth()
+  @Can.Anyone()
   @Patch("forgot-password")
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @SwaggerResponse({
@@ -148,6 +150,7 @@ export class AuthController {
   }
 
   @Auth()
+  @Can.Anyone()
   @Post("change-password")
   @SwaggerResponse({
     badRequest: "Username and password provided does not match.",
@@ -181,6 +184,7 @@ export class AuthController {
   }
 
   @Auth()
+  @Can.Anyone()
   @ApiOperation({ summary: "Logout user" })
   @Post("logout")
   logout(
@@ -203,6 +207,7 @@ export class AuthController {
   }
 
   @Auth()
+  @Can.Anyone()
   @ApiOperation({ summary: "List active sessions (refresh tokens) with device and IP" })
   @ApiOkResponse({ type: [SessionResponseDto] })
   @Get("sessions")
@@ -213,6 +218,7 @@ export class AuthController {
   }
 
   @Auth()
+  @Can.Anyone()
   @ApiOperation({ summary: "Log out everywhere: revoke all of the user's sessions" })
   @Delete("sessions")
   revokeAllSessions(@LoggedInUser() user: User): Observable<void> {
@@ -220,6 +226,7 @@ export class AuthController {
   }
 
   @Auth()
+  @Can.Anyone()
   @SwaggerResponse({ notFound: "Session doesn't exist.", operation: "Revoke one session" })
   @Delete("sessions/:id")
   revokeSession(@LoggedInUser() user: User, @UUIDParam("id") id: string): Observable<void> {

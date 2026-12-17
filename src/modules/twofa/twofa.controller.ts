@@ -10,6 +10,7 @@ import {
   TWO_FACTOR_TOKEN_COOKIE,
   authCookieOptions,
 } from "@modules/auth/strategies/cookie-token.extractor.js";
+import { Can } from "@nestjs/authorization";
 import { Body, Post, Res, UnauthorizedException, UseGuards } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
 import {
@@ -36,6 +37,7 @@ export class TwoFactorController {
   // Setup routes take a full access token: a password-only (partial) token must not be able to
   // set up or replace the second factor.
   @Auth()
+  @Can.Anyone()
   @Post("generate")
   @ApiOperation({ summary: "Generate a 2FA secret and return its QR code (PNG)" })
   @ApiConflictResponse({ description: "Two factor authentication is already enabled." })
@@ -86,6 +88,7 @@ export class TwoFactorController {
   }
 
   @Auth()
+  @Can.Anyone()
   @Post("turn-on")
   turnOnTwoFactorAuthentication(
     @LoggedInUser() user: User,
