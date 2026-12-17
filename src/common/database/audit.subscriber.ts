@@ -1,5 +1,5 @@
 import { AuditAction } from "@common/@types/index.js";
-import { AuditLog, OtpLog, RefreshToken } from "@entities";
+import { AuditLog } from "@entities";
 import {
   ChangeSet,
   ChangeSetType,
@@ -18,7 +18,7 @@ export const REDACTED = "[REDACTED]";
  * `hidden` columns (`isDeleted`, `deletedAt`, `avatar`, ...) are only hidden from API responses
  * and stay readable here.
  */
-const SENSITIVE_PROPERTIES = new Set(["password", "twoFactorSecret", "otpCode"]);
+const SENSITIVE_PROPERTIES = new Set(["password"]);
 
 const ACTIONS: Record<ChangeSetType, AuditAction> = {
   [ChangeSetType.CREATE]: AuditAction.CREATE,
@@ -62,12 +62,7 @@ export class AuditSubscriber implements EventSubscriber {
 }
 
 function isExcluded(meta: EntityMetadata): boolean {
-  return (
-    meta.pivotTable === true ||
-    meta.class === AuditLog ||
-    meta.class === RefreshToken ||
-    meta.class === OtpLog
-  );
+  return meta.pivotTable === true || meta.class === AuditLog;
 }
 
 function entityIdOf(changeSet: ChangeSet<object>): string {

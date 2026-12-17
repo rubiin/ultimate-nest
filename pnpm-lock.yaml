@@ -44,9 +44,12 @@ importers:
       '@mikro-orm/sql-highlighter':
         specifier: ^1.0.1
         version: 1.0.1
-      '@nestjs/authorization':
+      '@nestjs/authentication':
         specifier: ^1.0.0
         version: 1.0.0(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.2)(@nestjs/websockets@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/authorization':
+        specifier: ^1.0.0
+        version: 1.0.0(@nestjs/authentication@1.0.0(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.2)(@nestjs/websockets@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.2)(@nestjs/websockets@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/axios':
         specifier: ^12.0.2
         version: 12.0.2(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(axios@1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(rxjs@7.8.2)
@@ -1504,6 +1507,22 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3
+
+  '@nestjs/authentication@1.0.0':
+    resolution: {integrity: sha512-OeS8h+3elBMsLpAZ/io/J4cN7bkgAvjbkIQ+nuaLcx03ahzlSnT1Y8M3fMhqOUsGuXe8HoLEcrDd0JzhCKzrkA==}
+    engines: {node: '>=20.19.0'}
+    peerDependencies:
+      '@nestjs/common': ^12.0.0
+      '@nestjs/core': ^12.0.0
+      '@nestjs/microservices': ^12.0.0
+      '@nestjs/websockets': ^12.0.0
+      reflect-metadata: ^0.1.13 || ^0.2.0
+      rxjs: ^7.1.0
+    peerDependenciesMeta:
+      '@nestjs/microservices':
+        optional: true
+      '@nestjs/websockets':
+        optional: true
 
   '@nestjs/authorization@1.0.0':
     resolution: {integrity: sha512-4Z9W8KRU3pSuu7cenZtQqlMBU7wEWz45ZFApRs4mlLyRkQAO8u+ZCqXrIewhqNHQv4NXn0N7Isvwa5Km4n0wMg==}
@@ -7151,13 +7170,23 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@nestjs/authorization@1.0.0(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.2)(@nestjs/websockets@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+  '@nestjs/authentication@1.0.0(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.2)(@nestjs/websockets@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
     dependencies:
       '@nestjs/common': 12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
       '@nestjs/core': 12.7.2(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.2)(@nestjs/websockets@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       reflect-metadata: 0.2.2
       rxjs: 7.8.2
     optionalDependencies:
+      '@nestjs/websockets': 12.7.2(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.2)(@nestjs/platform-socket.io@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+
+  '@nestjs/authorization@1.0.0(@nestjs/authentication@1.0.0(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.2)(@nestjs/websockets@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.2)(@nestjs/websockets@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)':
+    dependencies:
+      '@nestjs/common': 12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      '@nestjs/core': 12.7.2(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.2)(@nestjs/websockets@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      reflect-metadata: 0.2.2
+      rxjs: 7.8.2
+    optionalDependencies:
+      '@nestjs/authentication': 1.0.0(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.2)(@nestjs/websockets@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/websockets': 12.7.2(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.2)(@nestjs/platform-socket.io@12.7.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
 
   '@nestjs/axios@12.0.2(@nestjs/common@12.7.2(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(axios@1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(rxjs@7.8.2)':

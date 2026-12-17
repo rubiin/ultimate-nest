@@ -3,16 +3,16 @@ import type { Mailable } from "@nestjs/mail";
 
 export interface VerifyEmailMailData {
   firstName: string;
-  otp: string;
+  url: string;
 }
 
 @Injectable()
 export class VerifyEmailMail implements Mailable<VerifyEmailMailData> {
-  render({ firstName, otp }: VerifyEmailMailData) {
+  render({ firstName, url }: VerifyEmailMailData) {
     return {
       subject: "Verify your email address",
       template: "verify-email",
-      context: { firstName, otp },
+      context: { firstName, url },
     };
   }
 }

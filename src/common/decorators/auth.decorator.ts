@@ -1,5 +1,4 @@
 import { API_UNAUTHORISED_RESPONSE } from "@common/constant/index.js";
-import { JwtAuthGuard } from "@common/guards/index.js";
 import { AuthorizationGuard } from "@nestjs/authorization";
 import { CanActivate, Type } from "@nestjs/common";
 import { applyDecorators, UseGuards } from "@nestjs/common";
@@ -11,14 +10,11 @@ interface AuthGuard {
 }
 
 /**
- * It's a decorator that uses the JwtAuthGuard and AuthorizationGuard guards, and returns an unauthorized
- * response if the user is not authenticated
- * @returns A function that returns a function
+ * Applies the authorization guard after the global authentication guard and documents bearer auth.
  */
-
 export function Auth(options_?: AuthGuard) {
   const options = {
-    guards: [JwtAuthGuard, AuthorizationGuard],
+    guards: [AuthorizationGuard],
     unauthorizedResponse: API_UNAUTHORISED_RESPONSE,
     ...options_,
   } satisfies AuthGuard;

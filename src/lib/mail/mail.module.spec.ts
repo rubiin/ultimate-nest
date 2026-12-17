@@ -43,23 +43,23 @@ describe("mails", () => {
 
   beforeEach(() => mailbox.clear());
 
-  it("renders the reset mail with the one-time code inside the layout", async () => {
+  it("renders the reset mail with the reset link inside the layout", async () => {
     await mailer.send(ResetPasswordMail, {
       to: "ada@example.com",
-      data: { firstName: "Ada", lastName: "Lovelace", otp: "123456" },
+      data: { firstName: "Ada", url: "https://app.example.com/reset-password?token=abc" },
     });
 
     const mail = mailbox.assertSent({ to: "ada@example.com", subject: "Reset your password" });
 
-    expect(mail.html).toContain("<strong>123456</strong>");
+    expect(mail.html).toContain("https://app.example.com/reset-password?token=abc");
     expect(mail.html).toContain("Best regards");
     expect(mail.html).not.toContain("{{");
   });
 
-  it("renders the verify mail with the name and one-time code", async () => {
+  it("renders the verify mail with the name and verification link", async () => {
     await mailer.send(VerifyEmailMail, {
       to: "ada@example.com",
-      data: { firstName: "Ada", otp: "654321" },
+      data: { firstName: "Ada", url: "https://app.example.com/verify-email?token=def" },
     });
 
     const mail = mailbox.assertSent({
@@ -67,8 +67,8 @@ describe("mails", () => {
       subject: "Verify your email address",
     });
 
-    expect(mail.html).toContain("Hello Ada!");
-    expect(mail.html).toContain("<strong>654321</strong>");
+    expect(mail.html).toContain("Ada");
+    expect(mail.html).toContain("https://app.example.com/verify-email?token=def");
     expect(mail.html).not.toContain("{{");
   });
 

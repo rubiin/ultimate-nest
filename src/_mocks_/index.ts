@@ -5,16 +5,13 @@ import { File } from "@common/@types/index.js";
 import { PaginationType, Roles } from "@common/@types/index.js";
 import { BaseRepository } from "@common/database/index.js";
 import { CursorPaginationDto } from "@common/dtos/index.js";
-import { Category, Comment, Conversation, Message, OtpLog, Post, Tag } from "@entities";
-import { NewsLetter, Protocol, Referral, RefreshToken, Subscriber, User } from "@entities";
+import { Category, Comment, Conversation, Message, Post, Tag } from "@entities";
+import { NewsLetter, Protocol, Referral, Subscriber, User } from "@entities";
 import { AmqpConnection } from "@golevelup/nestjs-rabbitmq";
 import { createMock } from "@golevelup/ts-vitest";
 import { CacheService } from "@lib/cache/cache.service.js";
 import { EntityManager, MikroORM } from "@mikro-orm/core";
 import { PostgreSqlDriver } from "@mikro-orm/postgresql";
-import { ref } from "@mikro-orm/postgresql";
-import { RefreshTokensRepository } from "@modules/token/refresh-tokens.repository.js";
-import { TokensService } from "@modules/token/tokens.service.js";
 import { AuthorizationService } from "@nestjs/authorization";
 import { CallHandler, ExecutionContext } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -31,22 +28,11 @@ export const mockedUser = {
   email: "email",
   firstName: "firstName",
   idx: "idx",
-  isTwoFactorEnabled: true,
   lastName: "lastName",
   mobileNumber: "0123456789",
   password: "password",
   roles: [Roles.ADMIN],
-  twoFactorSecret: "someSecret",
   username: "username",
-};
-
-export const refreshTokenPayload = {
-  aud: "nestify",
-  exp: 1,
-  iat: 1,
-  iss: "nestify",
-  jti: 1,
-  sub: 1,
 };
 
 export const mockedPost = {
@@ -77,26 +63,7 @@ export const mockFile = {
   size: 13_148,
 } as File;
 
-export const mockedOtpLog = {
-  expiresIn: new Date(),
-  id: 1,
-  isUsed: false,
-  otpCode: "12344",
-};
-
-export const mockResetPasswordDto = {
-  confirmPassword: "Password@1234",
-  otpCode: "123456",
-  password: "Password@1234",
-};
-
 export const loggedInUser = new User(mockedUser);
-
-export const refreshToken = new RefreshToken({
-  expiresIn: new Date(),
-  isRevoked: false,
-  user: ref(loggedInUser),
-});
 
 export const protocol = new Protocol(mockedProtocol);
 
@@ -153,19 +120,15 @@ export const mockCacheService = createMock<CacheService>();
 export const mockUserRepo = createMock<BaseRepository<User>>();
 export const mockReferralRepo = createMock<BaseRepository<Referral>>();
 export const mockJwtService = createMock<JwtService>();
-export const mockRefreshRepo = createMock<BaseRepository<RefreshToken>>();
-export const mockRefreshTokenRepo = createMock<RefreshTokensRepository>();
 export const mockPostRepo = createMock<BaseRepository<Post>>();
 export const mockCommentRepo = createMock<BaseRepository<Comment>>();
 export const mockTagsRepo = createMock<BaseRepository<Tag>>();
 export const mockCategoryRepo = createMock<BaseRepository<Category>>();
 export const mockMailService = createMock<Mailer>();
-export const mockTokenService = createMock<TokensService>();
 export const mockConversationRepo = createMock<BaseRepository<Conversation>>();
 export const mockMessageRepo = createMock<BaseRepository<Message>>();
 export const mockNewsLetterRepo = createMock<BaseRepository<NewsLetter>>();
 export const mockSubscriberRepo = createMock<BaseRepository<Subscriber>>();
-export const mockOtpLogRepo = createMock<BaseRepository<OtpLog>>();
 export const mockProtocolRepo = createMock<BaseRepository<Protocol>>();
 export const mockContext = createMock<ExecutionContext>({});
 export const mockReflector = createMock<Reflector>();
@@ -234,20 +197,11 @@ mockPostRepo.findOne.mockImplementation((async (options: { title?: string }) => 
   };
 }) as never);
 
-mockRefreshRepo.findOne.mockImplementation(async () => Promise.resolve(refreshToken));
-
-mockRefreshRepo.nativeUpdate.mockResolvedValueOnce(1);
-
 mockPostRepo.softRemoveAndFlush.mockImplementation(((entity: Record<string, unknown>) => {
   Object.assign(entity, { deletedAt: new Date(), isDeleted: true });
 
   return of(entity);
 }) as never);
-
-mockOtpLogRepo.findOne.mockImplementation((async (options: { idx?: string }) => ({
-  idx: options.idx,
-  user: mockedUser,
-})) as never);
 
 mockProtocolRepo.findOne.mockImplementation((async (options: { idx?: string }) => ({
   ...mockedProtocol,

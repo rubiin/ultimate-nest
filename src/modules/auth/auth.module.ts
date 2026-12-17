@@ -1,25 +1,27 @@
-import { OtpModule } from "@modules/otp/index.js";
-import { RefreshTokensRepository } from "@modules/token/refresh-tokens.repository.js";
-import { TokensService } from "@modules/token/tokens.service.js";
 import { UserModule } from "@modules/user/user.module.js";
 import { Module } from "@nestjs/common";
-import { PassportModule } from "@nestjs/passport";
 
 import { AuthController } from "./auth.controller.js";
+import {
+  EmailVerificationEmailHandler,
+  OidcUserResolver,
+  PasswordResetEmailHandler,
+} from "./auth.handlers.js";
+import { JwtAuthProvider, SessionAuthProvider } from "./auth.providers.js";
 import { AuthService } from "./auth.service.js";
-import { FacebookStrategy, GoogleStrategy, JwtStrategy } from "./strategies/index.js";
+import "./authentication.types.js";
 
 @Module({
   controllers: [AuthController],
-  exports: [AuthService, JwtStrategy, TokensService, RefreshTokensRepository],
-  imports: [OtpModule, PassportModule, UserModule],
+  exports: [AuthService],
+  imports: [UserModule],
   providers: [
     AuthService,
-    TokensService,
-    RefreshTokensRepository,
-    JwtStrategy,
-    GoogleStrategy,
-    FacebookStrategy,
+    JwtAuthProvider,
+    SessionAuthProvider,
+    PasswordResetEmailHandler,
+    EmailVerificationEmailHandler,
+    OidcUserResolver,
   ],
 })
 export class AuthModule {}

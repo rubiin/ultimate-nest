@@ -1,100 +1,53 @@
-import type { ClientInfo } from "@common/@types/index.js";
-import { AuthenticationResponse } from "@common/@types/index.js";
-import { Auth, Client, GenericController, LoggedInUser } from "@common/decorators/index.js";
+import { Auth, GenericController, LoggedInUser } from "@common/decorators/index.js";
 import { User } from "@entities";
-import { translate } from "@lib/i18n/index.js";
-import { AuthService } from "@modules/auth/auth.service.js";
-import {
-  ACCESS_TOKEN_COOKIE,
-  REFRESH_TOKEN_COOKIE,
-  TWO_FACTOR_TOKEN_COOKIE,
-  authCookieOptions,
-} from "@modules/auth/strategies/cookie-token.extractor.js";
+import { Authenticate, MfaService, SignInService } from "@nestjs/authentication";
 import { Can } from "@nestjs/authorization";
-import { Body, Post, Res, UnauthorizedException, UseGuards } from "@nestjs/common";
-import { AuthGuard } from "@nestjs/passport";
-import {
-  ApiBearerAuth,
-  ApiConflictResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiUnauthorizedResponse,
-} from "@nestjs/swagger";
-import { Throttle } from "@nestjs/throttler";
-import { Observable } from "rxjs";
-import { switchMap, tap, throwError } from "rxjs";
+import { Body, Delete, Post, UnauthorizedException } from "@nestjs/common";
+import { ApiOperation } from "@nestjs/swagger";
 
 import { TwofaDto } from "./dtos/twofa.dto.js";
-import { TwoFactorService } from "./twofa.service.js";
 
-@GenericController("2fa", false)
+@GenericController("2fa")
+@Auth()
 export class TwoFactorController {
   constructor(
-    private readonly twoFactorAuthenticationService: TwoFactorService,
-    private readonly authService: AuthService,
+    private readonly mfaService: MfaService,
+    private readonly signInService: SignInService,
   ) {}
 
-  // Setup routes take a full access token: a password-only (partial) token must not be able to
-  // set up or replace the second factor.
-  @Auth()
   @Can.Anyone()
-  @Post("generate")
-  @ApiOperation({ summary: "Generate a 2FA secret and return its QR code (PNG)" })
-  @ApiConflictResponse({ description: "Two factor authentication is already enabled." })
-  register(@Res() response: NestifyResponse, @LoggedInUser() user: User): Observable<unknown> {
-    return this.twoFactorAuthenticationService.generateTwoFactorSecret(user).pipe(
-      switchMap(({ otpAuthUrl }) => {
-        return this.twoFactorAuthenticationService.pipeQrCodeStream(response, otpAuthUrl);
-      }),
-    );
+  @Post("enroll")
+  @ApiOperation({ summary: "Start TOTP enrollment and return its secret and otpauth URI" })
+  enroll(@LoggedInUser() user: User) {
+    return this.mfaService.enroll(String(user.id), user.email);
   }
 
-  @ApiBearerAuth()
-  @Post("authenticate")
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  @UseGuards(AuthGuard("jwt2fa"))
-  @ApiOperation({
-    summary: "Exchange the partial token from login and a TOTP code for the full token pair",
-  })
-  @ApiOkResponse({ type: AuthenticationResponse })
-  @ApiUnauthorizedResponse({
-    description: "Missing or invalid partial (2fa) token, or invalid authentication code.",
-  })
-  authenticate(
-    @LoggedInUser() user: User,
-    @Body()
-    twoFaAuthDto: TwofaDto,
-    @Client() client: ClientInfo,
-    @Res({ passthrough: true }) response: NestifyResponse,
-  ): Observable<AuthenticationResponse> {
-    return this.twoFactorAuthenticationService.isTwoFactorCodeValid(twoFaAuthDto.code, user).pipe(
-      switchMap((isCodeValid) => {
-        if (!isCodeValid)
-          return throwError(
-            () => new UnauthorizedException(translate("exception.invalidTwoFaCode")),
-          );
+  @Can.Anyone()
+  @Post("confirm")
+  @ApiOperation({ summary: "Confirm a pending TOTP enrollment" })
+  async confirm(@LoggedInUser() user: User, @Body() dto: TwofaDto) {
+    const confirmed = await this.signInService.confirmMfa(String(user.id), dto.code);
 
-        return this.authService.issueTokens(user, client);
-      }),
-      tap((tokens) => {
-        const cookieOptions = authCookieOptions();
+    if (!confirmed) throw new UnauthorizedException("Invalid authentication code.");
 
-        response.cookie(ACCESS_TOKEN_COOKIE, tokens.accessToken, cookieOptions);
-        if (tokens.refreshToken)
-          response.cookie(REFRESH_TOKEN_COOKIE, tokens.refreshToken, cookieOptions);
-        response.clearCookie(TWO_FACTOR_TOKEN_COOKIE, { path: "/" });
-      }),
-    );
+    return { confirmed: true };
   }
 
-  @Auth()
   @Can.Anyone()
-  @Post("turn-on")
-  turnOnTwoFactorAuthentication(
-    @LoggedInUser() user: User,
-    @Body()
-    dto: TwofaDto,
-  ): Observable<User> {
-    return this.twoFactorAuthenticationService.turnOnTwoFactorAuthentication(dto.code, user);
+  @Authenticate({ mfa: true })
+  @Post("recovery-codes")
+  @ApiOperation({ summary: "Generate a fresh batch of recovery codes" })
+  async recoveryCodes(@LoggedInUser() user: User) {
+    return { codes: await this.mfaService.generateRecoveryCodes(String(user.id)) };
+  }
+
+  @Can.Anyone()
+  @Authenticate({ mfa: true })
+  @Delete()
+  @ApiOperation({ summary: "Disable two-factor authentication" })
+  async disable(@LoggedInUser() user: User) {
+    await this.mfaService.disable(String(user.id));
+
+    return { message: "Two-factor authentication disabled." };
   }
 }

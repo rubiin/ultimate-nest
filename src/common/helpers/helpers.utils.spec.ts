@@ -10,26 +10,25 @@ describe("helperService", () => {
     const user = new User({ id: 1, idx: "some-idx", username: "alice" });
 
     it("should include the user id and idx with the access token", () => {
-      const result = HelperService.buildPayloadResponse(user, "access-token");
+      const result = HelperService.buildPayloadResponse(user, "access-token", "refresh-token", 900);
 
       expect(result).toEqual({
         accessToken: "access-token",
+        expiresIn: 900,
+        refreshToken: "refresh-token",
         user: { id: 1, idx: "some-idx" },
       });
     });
 
     it("should include the refresh token when provided", () => {
-      const result = HelperService.buildPayloadResponse(user, "access-token", "refresh-token");
+      const result = HelperService.buildPayloadResponse(user, "access-token", "refresh-token", 900);
 
-      expect(result).toEqual({
-        accessToken: "access-token",
-        refresh_token: "refresh-token",
-        user: { id: 1, idx: "some-idx" },
-      });
+      expect(result.refreshToken).toBe("refresh-token");
+      expect(result.expiresIn).toBe(900);
     });
 
     it("should not leak other user fields", () => {
-      const result = HelperService.buildPayloadResponse(user, "access-token");
+      const result = HelperService.buildPayloadResponse(user, "access-token", "refresh-token", 900);
 
       expect(result.user).not.toHaveProperty("username");
       expect(result.user).not.toHaveProperty("password");

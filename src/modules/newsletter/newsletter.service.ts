@@ -1,4 +1,4 @@
-import { JwtPayload, RoutingKey } from "@common/@types/index.js";
+import { RoutingKey } from "@common/@types/index.js";
 import { BaseRepository } from "@common/database/index.js";
 import { CursorPaginationDto } from "@common/dtos/index.js";
 import { NewsLetter, Subscriber } from "@entities";
@@ -139,7 +139,7 @@ export class NewsLetterService extends BaseService<NewsLetter, CursorPaginationD
    */
   async unsubscribeUrl(subscriber: Subscriber): Promise<string> {
     const token = await this.jwtService.signAsync(
-      { type: "unsubscribe" satisfies NonNullable<JwtPayload["type"]> },
+      { type: "unsubscribe" },
       { expiresIn: UNSUBSCRIBE_LINK_EXPIRY, subject: subscriber.idx! },
     );
     const url = this.configService.get("app.url", { infer: true });

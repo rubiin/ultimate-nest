@@ -1,5 +1,3 @@
-import { WsJwtGuard } from "@common/guards/index.js";
-import { NestJwtModule } from "@lib/index.js";
 import { AuthModule } from "@modules/auth/auth.module.js";
 import { Module } from "@nestjs/common";
 
@@ -10,7 +8,7 @@ import { SocketConnectionService } from "./socket-connection.service.js";
 
 @Module({
   controllers: [ChatController],
-  imports: [NestJwtModule, AuthModule],
-  providers: [ChatGateway, ChatService, WsJwtGuard, SocketConnectionService],
+  imports: [AuthModule],
+  providers: [ChatGateway, ChatService, SocketConnectionService],
 })
 export class ChatModule {}

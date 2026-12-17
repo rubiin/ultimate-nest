@@ -28,7 +28,7 @@ declare global {
   export type Configs = ConfigInterface;
 
   // Using this allows is to quickly switch between express and fastify and others
-  export type NestifyRequest = Request;
+  export type NestifyRequest = Request & { user?: UserEntity };
   export type NestifyResponse = Response;
   export type NestifyNextFunction = NextFunction;
 }

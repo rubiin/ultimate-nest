@@ -1,11 +1,8 @@
-import { JwtPayload } from "@common/@types/index.js";
 import { LoggedInUser } from "@common/decorators/index.js";
-import { WsJwtGuard } from "@common/guards/index.js";
 import { WsValidationPipe } from "@common/pipes/index.js";
 import { User } from "@entities";
-import { AuthService } from "@modules/auth/auth.service.js";
-import { Logger, UnauthorizedException, UseGuards, UsePipes } from "@nestjs/common";
-import { JwtService } from "@nestjs/jwt";
+import { WsAuthenticator } from "@nestjs/authentication";
+import { Logger, UnauthorizedException, UsePipes } from "@nestjs/common";
 import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit } from "@nestjs/websockets";
 import {
   ConnectedSocket,
@@ -20,7 +17,6 @@ import { ChatService } from "./chat.service.js";
 import { CreateChatDto, MessageSeenDto } from "./dto/index.js";
 import { SocketConnectionService } from "./socket-connection.service.js";
 
-@UseGuards(WsJwtGuard)
 @UsePipes(WsValidationPipe)
 @WebSocketGateway({
   namespace: "chat",
@@ -32,37 +28,23 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayInit, OnGatewa
   constructor(
     private readonly connectionService: SocketConnectionService,
     private readonly chatService: ChatService,
-    private readonly authService: AuthService,
-    private readonly jwtService: JwtService,
+    private readonly wsAuthenticator: WsAuthenticator,
   ) {}
 
   async handleConnection(client: Socket) {
-    // validate user, disconnect if unidentified
-    try {
-      const payload: JwtPayload = await this.jwtService.verify(
-        client.handshake.headers.authorization!,
-      );
+    const result = await this.wsAuthenticator.authenticateConnection(client);
+    const user = result?.user as User | undefined;
 
-      // Refresh and partial 2FA tokens verify against the same secret; only access tokens count.
-      if (payload.type !== "access") return this.handleDisconnect(client);
+    if (!user) return;
 
-      const user = await this.authService.findUser(payload.sub);
+    this.connectionService.saveConnection({
+      connectedUser: user,
+      socketId: client.id,
+    });
 
-      if (user === null) return this.handleDisconnect(client);
+    this.logger.log(`🔗 Client connected: ${user.firstName}`);
 
-      // save the connection of user to our connection's map
-
-      this.connectionService.saveConnection({
-        connectedUser: user,
-        socketId: client.id,
-      });
-
-      this.logger.log(`🔗 Client connected: ${user.firstName}`);
-
-      return this.server.emit("onlineUsers", this.connectionService.getAllOnlineUSers());
-    } catch {
-      return this.handleDisconnect(client);
-    }
+    return this.server.emit("onlineUsers", this.connectionService.getAllOnlineUSers());
   }
 
   afterInit() {
@@ -70,7 +52,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayInit, OnGatewa
   }
 
   handleDisconnect(client: Socket) {
-    // remove the connection from our connection's map
     this.connectionService.deleteBySocketId(client.id);
     this.disconnect(client);
   }
@@ -83,7 +64,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayInit, OnGatewa
     @LoggedInUser()
     user: User,
   ) {
-    // send message to the receiver default room
     const receiver = this.connectionService.findBySocketId(createChatDto.to);
 
     await this.chatService.sendMessage({
@@ -101,7 +81,6 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayInit, OnGatewa
     @ConnectedSocket()
     client: Socket,
   ) {
-    // mark the message as seen
     const sender = this.connectionService.findBySocketId(client.id);
     const receiver = this.connectionService.findBySocketId(markAsSeenDto.receiver);
 

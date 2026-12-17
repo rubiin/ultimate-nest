@@ -1,4 +1,5 @@
-<p>Hello {{ firstName }}!</p>
-<p>Thanks for signing up. Use the following one-time code to verify your email address:</p>
-<p><strong>{{ otp }}</strong></p>
-<p>If you did not create an account, you can ignore this email.</p>
+<div>
+  <p>Hi {{ firstName }},</p>
+  <p>Verify your email address by opening this link:</p>
+  <p><a href="{{ url }}">{{ url }}</a></p>
+</div>

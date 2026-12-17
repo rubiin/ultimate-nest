@@ -5,14 +5,10 @@ import { IsNotEmpty } from "class-validator";
 
 export class ResetPasswordDto {
   /**
-   * Otp code sent on email
-   * @example 986579
+   * Reset token sent on email
    */
-  @IsStringField({
-    maxLength: 6,
-    minLength: 6,
-  })
-  otpCode!: string;
+  @IsStringField()
+  token!: string;
 
   /**
    * New password of user
@@ -25,7 +21,6 @@ export class ResetPasswordDto {
    * New password of user
    * @example AVeryGoodPassword@&67t75
    */
-
   @IsNotEmpty({ message: validationI18nMessage("validation.isNotEmpty") })
   @IsEqualToField("password")
   confirmPassword!: string;

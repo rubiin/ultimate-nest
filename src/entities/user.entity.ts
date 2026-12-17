@@ -1,6 +1,5 @@
 import { Roles } from "@common/@types/index.js";
 import { BaseEntity } from "@common/database/index.js";
-import { HelperService } from "@common/helpers/index.js";
 import { Conversation, Post } from "@entities";
 import {
   BeforeCreate,
@@ -17,6 +16,7 @@ import {
 } from "@mikro-orm/decorators/legacy";
 import type { EventArgs } from "@mikro-orm/postgresql";
 import { Collection, type Opt } from "@mikro-orm/postgresql";
+import { PasswordHasher } from "@nestjs/authentication";
 @Embeddable()
 export class Social {
   @Property()
@@ -66,12 +66,6 @@ export class User extends BaseEntity {
 
   @Property({ columnType: "text", hidden: true, lazy: true })
   password!: string;
-
-  @Property({ hidden: true })
-  twoFactorSecret?: string;
-
-  @Property()
-  isTwoFactorEnabled? = false;
 
   @Enum({ array: true, index: true, items: () => Roles })
   // Named explicitly: the default "user_roles_check" is already taken by the enum-array check.
@@ -125,6 +119,6 @@ export class User extends BaseEntity {
   @BeforeUpsert()
   async hashPassword(eventArguments: EventArgs<this>) {
     if (eventArguments?.changeSet?.payload?.password)
-      this.password = await HelperService.hashString(this.password);
+      this.password = await new PasswordHasher().hash(this.password);
   }
 }

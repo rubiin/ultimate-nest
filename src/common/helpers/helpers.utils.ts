@@ -55,14 +55,16 @@ export const HelperService = {
   buildPayloadResponse(
     user: User,
     accessToken: string,
-    refreshToken?: string,
+    refreshToken: string,
+    expiresIn: number,
   ): AuthenticationResponse {
     return {
       accessToken,
+      expiresIn,
+      refreshToken,
       user: {
         ...pick(user, ["id", "idx"]),
       },
-      ...(refreshToken ? { refresh_token: refreshToken } : {}),
     };
   },
 

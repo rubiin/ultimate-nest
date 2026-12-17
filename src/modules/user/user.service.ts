@@ -1,5 +1,5 @@
 import { PaginationResponse, RecordWithFile } from "@common/@types/index.js";
-import { OtpPurpose, QueryOrder, Queues, RoutingKey } from "@common/@types/index.js";
+import { QueryOrder, Queues, RoutingKey } from "@common/@types/index.js";
 import { BaseRepository } from "@common/database/index.js";
 import { CursorPaginationDto } from "@common/dtos/index.js";
 import { Referral, User } from "@entities";
@@ -7,13 +7,12 @@ import { AmqpConnection, RabbitSubscribe } from "@golevelup/nestjs-rabbitmq";
 import { UserPolicy } from "@lib/authorization/index.js";
 import { rabbitmq } from "@lib/config/configs/index.js";
 import { itemDoesNotExistKey, translate } from "@lib/i18n/index.js";
-import { VerifyEmailMail, WelcomeMail, type WelcomeMailData } from "@lib/mail/index.js";
+import { WelcomeMail, type WelcomeMailData } from "@lib/mail/index.js";
 import { EntityManager } from "@mikro-orm/core";
-import { Transactional } from "@mikro-orm/decorators/legacy";
 import { InjectRepository } from "@mikro-orm/nestjs";
 import { PostgreSqlDriver } from "@mikro-orm/postgresql";
 import { ref } from "@mikro-orm/postgresql";
-import { OtpService } from "@modules/otp/index.js";
+import { EmailVerificationService } from "@nestjs/authentication";
 import { AuthorizationService } from "@nestjs/authorization";
 import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -44,7 +43,7 @@ export class UserService {
     private userRepository: BaseRepository<User>,
     @InjectRepository(Referral)
     private referralRepository: BaseRepository<Referral>,
-    private readonly otpService: OtpService,
+    private readonly emailVerificationService: EmailVerificationService,
     private readonly configService: ConfigService<Configs, true>,
     private readonly amqpConnection: AmqpConnection,
     private readonly cloudinaryService: CloudinaryService,
@@ -172,35 +171,21 @@ export class UserService {
         user.avatar = response.url as string;
 
         return from(this.persistUser(user)).pipe(
-          switchMap((otpCode) => this.sendWelcomeMail(user, otpCode)),
+          switchMap(() =>
+            from(this.emailVerificationService.send({ email: user.email, id: String(user.id) })),
+          ),
+          switchMap(() => this.sendWelcomeMail(user)),
           map(() => user),
         );
       }),
     );
   }
 
-  /**
-   * Persists the user with a verification OTP inside one transaction.
-   */
-  @Transactional()
-  private async persistUser(user: User): Promise<string> {
-    const { otp, otpCode } = await this.otpService.create(user, OtpPurpose.VERIFY_EMAIL);
-    await this.em.persist([user, otp]).flush();
-
-    return otpCode;
+  private async persistUser(user: User): Promise<void> {
+    await this.em.persist(user).flush();
   }
 
-  private sendWelcomeMail(user: User, otpCode: string): Observable<unknown> {
-    const welcomeMail$ = from(
-      this.mailPolicy.execute(
-        () =>
-          this.mailer.send(VerifyEmailMail, {
-            to: user.email,
-            data: { firstName: capitalize(user.firstName), otp: otpCode },
-          }),
-        { source: "UserService.create" },
-      ),
-    );
+  private sendWelcomeMail(user: User): Observable<unknown> {
     const link = this.configService.get("app.clientUrl", { infer: true });
 
     const publish$ = from(
@@ -218,7 +203,7 @@ export class UserService {
       ),
     );
 
-    return welcomeMail$.pipe(switchMap(() => publish$));
+    return publish$;
   }
 
   /**
