@@ -107,7 +107,6 @@ repo state; if a command below fails, trust `package.json` over this document.
 | Lint            | oxlint (`oxlint.config.mts`)                                                                        |
 | Format          | oxfmt (`.oxfmtrc.json`), 100 cols, double quotes, trailing commas                                   |
 | Pre-commit      | husky + lint-staged → `oxlint` on staged `.ts`/`.tsx`                                               |
-| Node            | pinned in `.nvmrc` to `24.22.0`; `engines` requires `>=24`                                          |
 
 ## Commands
 
