@@ -13,6 +13,12 @@ declare module "@nestjs/i18n" {
   }
 }
 
+declare module "@nestjs/authentication" {
+  interface AuthenticationTypes {
+    user: UserEntity;
+  }
+}
+
 declare global {
   namespace Express {
     export interface Request {

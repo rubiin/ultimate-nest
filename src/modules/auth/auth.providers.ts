@@ -30,7 +30,7 @@ export class JwtAuthProvider extends JwtBearerProvider<User> {
 
     if (!Number.isSafeInteger(id)) return null;
 
-    return (await this.userRepository.findOne({ id, isActive: true })) ?? null;
+    return this.userRepository.findOne({ id, isActive: true });
   }
 }
 
@@ -50,6 +50,6 @@ export class SessionAuthProvider extends SessionCookieProvider<User> {
 
     if (!Number.isSafeInteger(id)) return null;
 
-    return (await this.userRepository.findOne({ id, isActive: true })) ?? null;
+    return this.userRepository.findOne({ id, isActive: true });
   }
 }

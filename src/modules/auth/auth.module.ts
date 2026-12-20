@@ -9,7 +9,6 @@ import {
 } from "./auth.handlers.js";
 import { JwtAuthProvider, SessionAuthProvider } from "./auth.providers.js";
 import { AuthService } from "./auth.service.js";
-import "./authentication.types.js";
 
 @Module({
   controllers: [AuthController],
