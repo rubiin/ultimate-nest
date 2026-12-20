@@ -19,6 +19,7 @@ For a per-item tracker against the official guide, see
 | Config validation: Joi → Zod via Standard Schema                                              | Done, all gates green  |
 | `helmet` → built-in `app.useSecurityHeaders()`                                                | Done, all gates green  |
 | `body-parser` → built-in `app.useBodyParser()`                                                | Done, all gates green  |
+| HTTP adapter: Express → `NodeAdapter` (`@nestjs/platform-node`)                               | Done, all gates green  |
 | `cache-manager` type import → `@nestjs/cache-manager`                                         | Done, all gates green  |
 | Prune `helmet`, `url-minify`, `@nestjs/mapped-types`, `passport-magic-login`, `cache-manager` | Done, all gates green  |
 | Route conflict diagnostics enabled in `main.ts`                                               | Done, all gates green  |
@@ -77,6 +78,23 @@ option.
 
 `compression` has no built-in equivalent (grepped `@nestjs/core` and `@nestjs/platform-express`), so
 it stays.
+
+### Express adapter → `NodeAdapter`
+
+`src/main.ts` now creates a `NestNodeApplication` with `NodeAdapter`; `@nestjs/platform-express` is
+replaced by `@nestjs/platform-node`, and the Multer interceptors come from the latter. The Express
+settings moved to `NodeAdapter` options:
+
+- `app.set("query parser", "extended")` → `querystringParser: (str) => qs.parse(str)` (`qs` is a
+  direct dependency now).
+- `app.set("trust proxy", hopCount)` → `trustProxy: (_address, hop) => hop < trustProxyHops`. The
+  adapter's numeric `trustProxy` trusts no proxy (as with Fastify), so the option is a function to
+  keep the configured hop count.
+- `app.set("etag", "weak")` was dropped: `NodeAdapter` adds no `ETag` and does not answer `304` for
+  handler responses (`res.sendFile()` and `useStaticAssets()` still do).
+
+`NestifyRequest`/`NestifyResponse` now alias `NodeRequest`/`NodeResponse`, and the HTTP i18n spec
+passes `NodeAdapter` to `createNestApplication()` so tests run on the same adapter as production.
 
 ## Bugs found while auditing
 

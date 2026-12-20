@@ -7,12 +7,12 @@ import { InternalDisabledLogger } from "@lib/pino/internal.logger.js";
 import { Logger as NestLogger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
-import { NestExpressApplication } from "@nestjs/platform-express";
-import { ExpressAdapter } from "@nestjs/platform-express";
+import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import chalk from "chalk";
 import { useContainer } from "class-validator";
 import compression from "compression";
 import { Logger, LoggerErrorInterceptor } from "nestjs-pino";
+import qs from "qs";
 
 import { AppModule } from "./modules/app.module.js";
 import { SocketIOAdapter } from "./socket-io.adapter.js";
@@ -27,10 +27,15 @@ declare const module: {
 const logger = new NestLogger("Bootstrap");
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(
-    AppModule,
-    new ExpressAdapter(),
+  // Read per request, so it can be set from ConfigService before `listen()`.
+  let trustProxyHops = 0;
 
+  const app = await NestFactory.create<NestNodeApplication>(
+    AppModule,
+    new NodeAdapter({
+      querystringParser: (str) => qs.parse(str),
+      trustProxy: (_address, hop) => hop < trustProxyHops,
+    }),
     {
       snapshot: true,
       logger: new InternalDisabledLogger(),
@@ -41,8 +46,6 @@ async function bootstrap() {
       instrument: ObserveInstrument,
     },
   );
-
-  app.set("query parser", "extended");
 
   // `InternalDisabledLogger` is only the bootstrap logger; without this, every service
   // `Logger.log` kept writing to stdout while requests went to the Pino files.
@@ -62,9 +65,7 @@ async function bootstrap() {
 
   // Trusting every hop makes `request.ips[0]` attacker-controlled, and the throttler keys
   // on it. 0 means "no proxy in front", so the socket address is used.
-  app.set("trust proxy", configService.get("app.trustProxyHops", { infer: true }));
-  // `weak` revalidates with a stat/mtime instead of hashing every response body.
-  app.set("etag", "weak");
+  trustProxyHops = configService.get("app.trustProxyHops", { infer: true });
   const maxBodySize = configService.get("app.maxBodySize", { infer: true });
 
   app.useBodyParser("json", { limit: maxBodySize });

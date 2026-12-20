@@ -1,6 +1,7 @@
 import { MinMaxLength } from "@common/decorators/validation/min-max-length.decorator.js";
 import { Body, Controller, Get, INestApplication, Post } from "@nestjs/common";
 import { I18nValidationPipe } from "@nestjs/i18n";
+import { NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
 
@@ -33,7 +34,7 @@ describe("NestI18nModule over HTTP", () => {
       controllers: [ProbeController],
     }).compile();
 
-    app = module.createNestApplication();
+    app = module.createNestApplication<NestNodeApplication>(new NodeAdapter());
     app.useGlobalPipes(new I18nValidationPipe({ whitelist: true, transform: true }));
     await app.init();
   });

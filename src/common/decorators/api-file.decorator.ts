@@ -1,9 +1,9 @@
 import { applyDecorators, UseInterceptors } from "@nestjs/common";
-import { FileFieldsInterceptor, FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
+import { FileFieldsInterceptor, FileInterceptor, FilesInterceptor } from "@nestjs/platform-node";
 import {
   MulterField,
   MulterOptions,
-} from "@nestjs/platform-express/multer/interfaces/multer-options.interface";
+} from "@nestjs/platform-node/multer/interfaces/multer-options.interface.js";
 import { ApiBody, ApiConsumes, ApiOkResponse, ApiProduces } from "@nestjs/swagger";
 
 interface ApiFileOptions {
