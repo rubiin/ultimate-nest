@@ -69,15 +69,15 @@ export class AuthService {
   forgotPassword(email: string): { message: string } {
     this.passwordResetService.request(email);
 
-    return { message: "If an account exists, a reset link has been sent." };
+    return { message: translate("exception.forgotPasswordSent") };
   }
 
   async resetPassword(dto: ResetPasswordDto): Promise<{ message: string }> {
     const result = await this.passwordResetService.reset(dto.token, dto.password);
 
-    if (!result) throw new BadRequestException("Invalid or expired reset token.");
+    if (!result) throw new BadRequestException(translate("exception.invalidResetToken"));
 
-    return { message: "Password reset successfully." };
+    return { message: translate("exception.passwordReset") };
   }
 
   async changePassword(dto: ChangePasswordDto, user: User): Promise<User> {
@@ -103,8 +103,8 @@ export class AuthService {
   async verifyEmail(token: string): Promise<{ message: string }> {
     const verified = await this.emailVerificationService.verify(token);
 
-    if (!verified) throw new BadRequestException("Invalid or expired verification token.");
+    if (!verified) throw new BadRequestException(translate("exception.invalidVerificationToken"));
 
-    return { message: "Email verified successfully." };
+    return { message: translate("exception.emailVerified") };
   }
 }

@@ -1,5 +1,6 @@
 import { Auth, GenericController, LoggedInUser } from "@common/decorators/index.js";
 import { User } from "@entities";
+import { translate } from "@lib/i18n/index.js";
 import { Authenticate, MfaService, SignInService } from "@nestjs/authentication";
 import { Can } from "@nestjs/authorization";
 import { Body, Delete, Post, UnauthorizedException } from "@nestjs/common";
@@ -28,7 +29,7 @@ export class TwoFactorController {
   async confirm(@LoggedInUser() user: User, @Body() dto: TwofaDto) {
     const confirmed = await this.signInService.confirmMfa(String(user.id), dto.code);
 
-    if (!confirmed) throw new UnauthorizedException("Invalid authentication code.");
+    if (!confirmed) throw new UnauthorizedException(translate("exception.invalidTwoFaCode"));
 
     return { confirmed: true };
   }
@@ -48,6 +49,6 @@ export class TwoFactorController {
   async disable(@LoggedInUser() user: User) {
     await this.mfaService.disable(String(user.id));
 
-    return { message: "Two-factor authentication disabled." };
+    return { message: translate("exception.twoFaDisabled") };
   }
 }

@@ -159,7 +159,7 @@ export class NewsLetterService extends BaseService<NewsLetter, CursorPaginationD
       switchMap((subscriber) =>
         subscriber ? this.subscriberRepository.softRemoveAndFlush(subscriber) : of(null),
       ),
-      map(() => ({ message: "You have been unsubscribed" })),
+      map(() => ({ message: translate("exception.unsubscribed") })),
     );
   }
 

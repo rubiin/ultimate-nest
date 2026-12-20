@@ -92,7 +92,7 @@ export class UserService {
       switchMap((count: number, _index: number) => {
         if (count > 0) {
           return throwError(
-            () => new BadRequestException("User already registered with mobile number."),
+            () => new BadRequestException(translate("exception.mobileAlreadyRegistered")),
           );
         }
 

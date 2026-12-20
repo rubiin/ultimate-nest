@@ -250,7 +250,7 @@ describe("newsLetterService", () => {
       mockSubscriberRepo.findOne.mockResolvedValue(null as never);
 
       await expect(lastValueFrom(service.unSubscribeWithToken(token))).resolves.toStrictEqual({
-        message: "You have been unsubscribed",
+        message: "exception.unsubscribed",
       });
       expect(mockSubscriberRepo.softRemoveAndFlush).not.toHaveBeenCalled();
     });
