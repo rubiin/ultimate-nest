@@ -54,7 +54,6 @@ import { ScheduleModule } from "@nestjs/schedule";
             key: secret,
             ttl: config.get("jwt.accessExpiry", { infer: true }),
           },
-          allowInMemoryStorage: true,
           emailVerification: {
             url: `${clientUrl}/verify-email`,
           },

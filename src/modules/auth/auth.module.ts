@@ -9,6 +9,7 @@ import {
 } from "./auth.handlers.js";
 import { JwtAuthProvider, SessionAuthProvider } from "./auth.providers.js";
 import { AuthService } from "./auth.service.js";
+import { MikroOrmAuthenticationStore } from "./mikro-orm-authentication.store.js";
 
 @Module({
   controllers: [AuthController],
@@ -21,6 +22,7 @@ import { AuthService } from "./auth.service.js";
     PasswordResetEmailHandler,
     EmailVerificationEmailHandler,
     OidcUserResolver,
+    MikroOrmAuthenticationStore,
   ],
 })
 export class AuthModule {}
