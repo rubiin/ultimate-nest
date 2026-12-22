@@ -53,7 +53,7 @@ read [here](https://betterprogramming.pub/observables-vs-promises-which-one-shou
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) `24.22.0` or newer (see `.nvmrc`)
+- [Node.js](https://nodejs.org/) `26.15.0` or newer (`.node-version` pins `26.15.1`)
 - [pnpm](https://pnpm.io), the repo uses `pnpm-lock.yaml` so npm and yarn are not supported
 - [Docker](https://www.docker.com/), for local PostgreSQL, Redis, RabbitMQ and a mail catcher
 - Optional: [just](https://github.com/casey/just) for the shortcuts in `justfile`

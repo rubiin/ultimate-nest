@@ -5,7 +5,7 @@ seeded database, and the app on http://localhost:3000.
 
 ## Prerequisites
 
-- Node `24.22.0` or newer (pinned in `.nvmrc`)
+- Node `26.15.0` or newer (`.node-version` pins `26.15.1`)
 - [pnpm](https://pnpm.io) — the lockfile is `pnpm-lock.yaml`, do not use npm or yarn
 - Docker with Compose v2 (`docker compose`, not `docker-compose`)
 

@@ -11,7 +11,7 @@ Progress: **10 Done · 9 Verified N/A · 3 Open · 0 Broken**
 | #   | Guide item                                                                                                                                    | Status       |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | 1   | Upgrade `@nestjs/cli` / `@nestjs/schematics`, run `nest upgrade`                                                                              | Verified N/A |
-| 2   | Node.js `v20.19+` / `v22.12+` to run, `v24.15+` for the CLI                                                                                   | Done         |
+| 2   | Node.js `v26.15.0+`                                                                                                                           | Done         |
 | 3   | ESM packages — app migrated to `"type": "module"` + `module: NodeNext`                                                                        | Done         |
 | 4   | New project defaults (CommonJS/ESM prompt)                                                                                                    | Verified N/A |
 | 5   | Testing stack — Vitest                                                                                                                        | Done         |
@@ -35,9 +35,9 @@ Progress: **10 Done · 9 Verified N/A · 3 Open · 0 Broken**
 
 ## Done
 
-**2. Node.js.** Pinned to `24.22.0` in `.nvmrc`, with `engines.node: ">=24.22.0"`. Clears both the
-runtime floor (v20.19+/v22.12+) and the higher `@nestjs/schematics` floor (v24.15+) that `nest
-generate` / `nest upgrade` need. Not on the unsupported 21.x line.
+**2. Node.js.** The repository pins `26.15.1` in `.node-version`, while `package.json` declares
+`engines.node: ">=26.15.0"` and CI uses Node `26.15.0`. Use one of those supported versions so
+`nest generate`, `nest upgrade`, and the build run with the current toolchain.
 
 **3. ESM packages.** The app now ships as ESM: `"type": "module"` in `package.json`,
 `module`/`moduleResolution` stay on `NodeNext`, and source/test imports use explicit `.js`
