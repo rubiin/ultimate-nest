@@ -9,9 +9,6 @@ Versions these notes were verified against: `@nestjs/common` 12.1.2, `@nestjs/co
 Everything below was read out of `node_modules/@nestjs/*` and the v12.0.0 / v12.1.x release notes,
 not from memory.
 
-For a per-item tracker against the official guide, see
-[migration-checklist.md](./migration-checklist.md).
-
 ## Status
 
 | Change                                                                                        | Status                 |
